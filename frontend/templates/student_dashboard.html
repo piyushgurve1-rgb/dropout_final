@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>Student Portal — Academic Progress &amp; Performance</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">Student Portal</div>
+        <span class="sidebar-role">Student</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="progress">Academic Overview</button>
+        <button class="nav-item" data-tab="profile">My Profile &amp; Mentor</button>
+        <button class="nav-item" data-tab="notices">Notices &amp; Feedback</button>
+        <button class="nav-item" data-tab="security">Change Password</button>
+      </nav>
+      <div class="sidebar-footer">
+        Academic Monitoring &amp; Study Support Portal
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <h1 style="font-size: 1.15rem; color: var(--navy-900);">My Academic Progress</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="user-chip">{{ current_user.full_name if current_user else 'Student' }}</span>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <div id="studentAlert" class="hidden" role="alert"></div>
+
+        <!-- TAB 1: ACADEMIC OVERVIEW -->
+        <section id="tab-progress" class="tab-panel">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Attendance</div>
+              <div class="kpi-value" id="sKpiAtt">-</div>
+              <div class="kpi-sub">Minimum 75% recommended</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Current SGPA / CGPA</div>
+              <div class="kpi-value" id="sKpiGpa">-</div>
+              <div class="kpi-sub" id="sKpiPrevSgpa">Previous SGPA: -</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Internal Marks &amp; Assignments</div>
+              <div class="kpi-value" id="sKpiMarks">-</div>
+              <div class="kpi-sub" id="sKpiStudyHours">Study hours/week: -</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Backlogs</div>
+              <div class="kpi-value" id="sKpiBacklogs">-</div>
+              <div class="kpi-sub" id="sKpiCleared">Cleared: -</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Academic Progress Chart</h2></div>
+              <div class="chart-box"><canvas id="studentProgressChart"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Performance Outlook &amp; Study Suggestions</h2></div>
+              <div id="sOutlookBox" style="margin-bottom: 0.9rem; padding: 0.85rem; background: var(--blue-50); border-radius: 8px; font-size: 0.9rem;"></div>
+              <h3 style="font-size: 0.92rem; color: var(--navy-800); margin-bottom: 0.5rem;">Recommended Academic Focus</h3>
+              <ul id="sSuggestionsList" style="padding-left: 1.2rem; font-size: 0.88rem; display: grid; gap: 0.45rem;"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PROFILE -->
+        <section id="tab-profile" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Student Profile</h2></div>
+              <div id="sProfileDetails" style="display: grid; gap: 0.5rem; font-size: 0.92rem;"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Assigned Faculty Mentor(s)</h2></div>
+              <div id="sMentorsList" style="display: grid; gap: 0.65rem; font-size: 0.92rem;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: NOTICES & FEEDBACK -->
+        <section id="tab-notices" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Academic Notices &amp; Mentor Feedback</h2></div>
+            <div id="sNoticesList" style="display: grid; gap: 0.75rem;"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PASSWORD -->
+        <section id="tab-security" class="tab-panel hidden">
+          <div class="card" style="max-width: 480px;">
+            <div class="card-header"><h2 class="card-title">Change My Password</h2></div>
+            <div id="passwordAlert" class="hidden"></div>
+            <form id="changePasswordForm">
+              <div class="form-group"><label for="currentPassword">Current Password</label><input id="currentPassword" type="password" required /></div>
+              <div class="form-group"><label for="newPassword">New Password</label><input id="newPassword" type="password" required /></div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/student.js') }}"></script>
+</body>
+</html>
