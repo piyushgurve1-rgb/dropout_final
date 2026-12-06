@@ -379,6 +379,28 @@
       }
     });
 
+    const adminProfileForm = document.getElementById("adminProfileForm");
+    if (adminProfileForm) {
+      adminProfileForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const res = await apiFetch("/api/admin/profile", {
+            method: "PATCH",
+            body: JSON.stringify({
+              full_name: document.getElementById("adminFullName").value.trim(),
+              email: document.getElementById("adminEmail").value.trim(),
+            }),
+          });
+          const chip = document.querySelector(".user-chip");
+          if (chip && res.user?.full_name) chip.textContent = res.user.full_name;
+          showBanner("profileAlert", "Admin profile updated successfully.", "success");
+          await loadUsers();
+        } catch (err) {
+          showBanner("profileAlert", err.message, "error");
+        }
+      });
+    }
+
     document.getElementById("mlPredictForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());

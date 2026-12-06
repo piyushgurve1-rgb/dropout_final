@@ -413,3 +413,29 @@ def export_report_csv():
         mimetype="text/csv",
         headers={"Content-Disposition": "attachment; filename=college_academic_risk_report.csv"},
     )
+
+
+@admin_bp.patch("/api/admin/profile")
+@role_required("admin")
+def update_admin_profile():
+    actor = get_current_user()
+    assert actor is not None
+    payload = request.get_json(silent=True) or {}
+    full_name = str(payload.get("full_name") or "").strip()
+    email = str(payload.get("email") or "").strip().lower()
+
+    if not full_name:
+        return jsonify({"error": "Full name cannot be empty."}), 400
+    if len(full_name) > 150:
+        return jsonify({"error": "Full name must be 150 characters or fewer."}), 400
+
+    actor.full_name = full_name
+    if email and email != actor.email:
+        if "@" not in email or "." not in email.split("@")[-1]:
+            return jsonify({"error": "Please provide a valid email address."}), 400
+        if User.query.filter(User.email == email, User.id != actor.id).first():
+            return jsonify({"error": "Email is already used by another account."}), 400
+        actor.email = email
+
+    db.session.commit()
+    return jsonify({"message": "Admin profile updated.", "user": actor.to_dict()}), 200

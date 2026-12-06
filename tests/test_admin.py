@@ -134,3 +134,13 @@ def test_admin_dashboard_and_crud_workflows(client):
     # Delete student
     del_res = client.delete(f"/api/admin/students/{new_st['id']}", headers=headers)
     assert del_res.status_code == 200
+
+    # Admin can update own full name and email
+    assert client.patch("/api/admin/profile", json={"full_name": ""}, headers=headers).status_code == 400
+    prof_res = client.patch(
+        "/api/admin/profile",
+        json={"full_name": "Prof. Piyush Gurve (Admin)", "email": "piyush.admin@college.edu"},
+        headers=headers,
+    )
+    assert prof_res.status_code == 200
+    assert prof_res.get_json()["user"]["full_name"] == "Prof. Piyush Gurve (Admin)"
