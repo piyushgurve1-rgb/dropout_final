@@ -111,6 +111,12 @@
               </div>
               <form id="noticeForm">
                 <div class="form-group">
+                  <label for="noticeStudentSelect">Recipient</label>
+                  <select id="noticeStudentSelect">
+                    <option value="">All Students (College-wide)</option>
+                  </select>
+                </div>
+                <div class="form-group">
                   <label for="noticeTitle">Notice Title</label>
                   <input id="noticeTitle" required placeholder="e.g. Remedial Tutorial Schedule" />
                 </div>
@@ -467,6 +473,6 @@
   </div>
 
   <script src="{{ url_for('static', filename='js/common.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js', v='2') }}"></script>
 </body>
 </html>

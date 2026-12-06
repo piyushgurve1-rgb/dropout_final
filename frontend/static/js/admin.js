@@ -146,6 +146,14 @@
         (st) => `<option value="${st.id}">${escapeHtml(st.student_id)} — ${escapeHtml(st.full_name)} (${escapeHtml(st.programme)})</option>`
       ).join("");
     }
+
+    const noticeSel = document.getElementById("noticeStudentSelect");
+    if (noticeSel) {
+      noticeSel.innerHTML = '<option value="">All Students (College-wide)</option>' +
+        allStudents.map(
+          (st) => `<option value="${st.id}">${escapeHtml(st.student_id)} — ${escapeHtml(st.full_name)}</option>`
+        ).join("");
+    }
   }
 
   async function loadTeachers() {
@@ -348,15 +356,17 @@
     document.getElementById("noticeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
+        const studentVal = document.getElementById("noticeStudentSelect")?.value || "";
         await apiFetch("/api/admin/notices", {
           method: "POST",
           body: JSON.stringify({
+            student_db_id: studentVal || null,
             title: document.getElementById("noticeTitle").value,
             message: document.getElementById("noticeMessage").value,
           }),
         });
         e.target.reset();
-        showBanner("adminAlert", "Academic notice published to students.", "success");
+        showBanner("adminAlert", "Academic notice published to student portal.", "success");
       } catch (err) {
         showBanner("adminAlert", err.message, "error");
       }

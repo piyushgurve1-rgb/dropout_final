@@ -4,7 +4,7 @@ from __future__ import annotations
 from flask import Blueprint, jsonify, render_template, request
 
 from backend.auth.security import get_current_user, role_required
-from backend.models.schema import InterventionNote, Student, db
+from backend.models.schema import InterventionNote, Notification, Student, db
 from backend.services.teacher_service import (
     add_intervention_note,
     get_scoped_students,
@@ -183,3 +183,38 @@ def update_intervention_status(note_id: int):
     note.status = status
     db.session.commit()
     return jsonify({"message": "Intervention status updated.", "intervention": note.to_dict()}), 200
+
+
+@teacher_bp.post("/api/teacher/students/<int:student_db_id>/notices")
+@role_required("teacher")
+def send_student_notice(student_db_id: int):
+    """Send a constructive, student-safe feedback notice directly to an assigned student."""
+    user = get_current_user()
+    assert user is not None
+    teacher = get_teacher_for_user(user.id)
+    if teacher is None:
+        return jsonify({"error": "Teacher profile not found."}), 404
+
+    student = db.session.get(Student, student_db_id)
+    if student is None:
+        return jsonify({"error": "Student not found."}), 404
+    if not teacher_can_access_student(teacher, student.id):
+        return jsonify({"error": "Forbidden: cannot send notices to unassigned students."}), 403
+
+    payload = request.get_json(silent=True) or {}
+    message = str(payload.get("message") or "").strip()
+    if not message:
+        return jsonify({"error": "Feedback message is required."}), 400
+    default_title = f"Mentor Feedback from {teacher.user.full_name if teacher.user else 'Faculty'}"
+    title = str(payload.get("title") or default_title).strip() or default_title
+
+    notice = Notification(
+        student_db_id=student.id,
+        sender_user_id=user.id,
+        title=title,
+        message=message,
+        notice_type="Mentor Feedback",
+    )
+    db.session.add(notice)
+    db.session.commit()
+    return jsonify({"message": "Feedback sent to student portal.", "notice": notice.to_dict()}), 201

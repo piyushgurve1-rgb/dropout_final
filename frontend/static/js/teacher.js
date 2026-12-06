@@ -197,6 +197,26 @@
         showBanner("teacherAlert", err.message, "error");
       }
     });
+
+    const noticeForm = document.getElementById("teacherStudentNoticeForm");
+    if (noticeForm) {
+      noticeForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!selectedStudentId) return;
+        const payload = Object.fromEntries(new FormData(e.target).entries());
+        try {
+          await apiFetch(`/api/teacher/students/${selectedStudentId}/notices`, {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          e.target.reset();
+          showBanner("teacherNoticeStatus", "Feedback sent to student's Notices & Feedback tab.", "success");
+          showBanner("teacherAlert", "Feedback sent to student portal.", "success");
+        } catch (err) {
+          showBanner("teacherNoticeStatus", err.message, "error");
+        }
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", async () => {

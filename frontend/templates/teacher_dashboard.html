@@ -176,6 +176,21 @@
             </div>
 
             <div class="card">
+              <div class="card-header"><h2 class="card-title">Send Direct Feedback / Notice to Student (Visible to Student)</h2></div>
+              <p style="font-size: 0.84rem; color: var(--slate-500); margin-bottom: 0.75rem;">
+                Messages sent here appear immediately in the student's <strong>Notices &amp; Feedback</strong> tab (never exposes dropout risk scores).
+              </p>
+              <div id="teacherNoticeStatus" class="hidden" style="margin-bottom: 0.75rem;"></div>
+              <form id="teacherStudentNoticeForm">
+                <div class="form-grid">
+                  <div class="form-group"><label for="tNoticeTitle">Subject / Title</label><input id="tNoticeTitle" name="title" placeholder="e.g. Attendance & Scholarship Reminder" /></div>
+                </div>
+                <div class="form-group"><label for="tNoticeMessage">Message to Student *</label><textarea id="tNoticeMessage" name="message" rows="2" required placeholder="e.g. Please attend class daily and submit your scholarship form."></textarea></div>
+                <button type="submit" class="btn btn-primary btn-sm">Send Feedback to Student</button>
+              </form>
+            </div>
+
+            <div class="card">
               <div class="card-header"><h2 class="card-title">Update Attendance, Marks &amp; Academic Metrics (Recalculates Risk)</h2></div>
               <form id="teacherAcademicForm">
                 <div class="form-grid">
@@ -234,6 +249,6 @@
   </div>
 
   <script src="{{ url_for('static', filename='js/common.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/teacher.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/teacher.js', v='2') }}"></script>
 </body>
 </html>

@@ -128,3 +128,13 @@ def test_teacher_update_academic_and_interventions(client):
     )
     assert patch_res.status_code == 200
     assert patch_res.get_json()["intervention"]["status"] == "Resolved"
+
+    # Direct feedback notice endpoint sends message to assigned student's portal
+    direct_res = client.post(
+        f"/api/teacher/students/{sid}/notices",
+        json={"title": "Scholarship Form Reminder", "message": "Please submit your scholarship form."},
+        headers=headers,
+    )
+    assert direct_res.status_code == 201
+    assert direct_res.get_json()["notice"]["notice_type"] == "Mentor Feedback"
+    assert direct_res.get_json()["notice"]["student_db_id"] == sid
