@@ -11,6 +11,7 @@ from werkzeug.exceptions import HTTPException
 
 from backend.auth.security import enforce_csrf, get_csrf_token, get_current_user
 from backend.models.schema import User, db
+from backend.routes.admin_routes import admin_bp
 from backend.routes.auth_routes import auth_bp
 from config import Config
 
@@ -58,6 +59,7 @@ def create_app(config_class: type[Config] = Config) -> Flask:
         }
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
 
     @app.get("/api/health")
     def health_check():
