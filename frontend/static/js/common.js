@@ -1,5 +1,49 @@
-/* Shared frontend helpers: CSRF-aware fetch, escaping, alerts, confirmations, CSV export */
+/* Shared frontend helpers: theme switching, CSRF-aware fetch, escaping, alerts, badges */
 (function () {
+  function syncChartTheme(theme) {
+    if (typeof Chart === "undefined") return;
+    const isDark = theme === "dark";
+    Chart.defaults.color = isDark ? "#cbd5e1" : "#334155";
+    Chart.defaults.borderColor = isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(15, 23, 42, 0.08)";
+    Object.values(Chart.instances || {}).forEach((inst) => {
+      if (inst && typeof inst.update === "function") inst.update();
+    });
+  }
+
+  function applyTheme(theme) {
+    const normalized = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", normalized);
+    try {
+      localStorage.setItem("theme", normalized);
+    } catch (_) {
+      // ignore storage failure
+    }
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn) {
+      btn.innerHTML = normalized === "dark" ? "&#9728; Light Mode" : "&#9790; Dark Mode";
+      btn.setAttribute("aria-pressed", String(normalized === "dark"));
+    }
+    syncChartTheme(normalized);
+  }
+
+  function initThemeToggle() {
+    let saved = "light";
+    try {
+      saved = localStorage.getItem("theme") || "light";
+    } catch (_) {
+      saved = "light";
+    }
+    applyTheme(saved);
+    const btn = document.getElementById("themeToggleBtn");
+    if (btn && !btn.dataset.boundTheme) {
+      btn.dataset.boundTheme = "true";
+      btn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+    }
+  }
+
   function getCsrfToken() {
     const meta = document.querySelector('meta[name="csrf-token"]');
     return meta ? meta.getAttribute("content") : "";
@@ -70,6 +114,8 @@
   }
 
   function bindCommonShellEvents() {
+    initThemeToggle();
+
     const logoutBtn = document.getElementById("logoutBtn");
     if (logoutBtn) logoutBtn.addEventListener("click", logoutUser);
 
@@ -110,6 +156,8 @@
   }
 
   window.AppCommon = {
+    applyTheme,
+    initThemeToggle,
     getCsrfToken,
     setCsrfToken,
     apiFetch,

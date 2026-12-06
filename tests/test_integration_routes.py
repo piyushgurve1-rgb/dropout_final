@@ -33,6 +33,9 @@ def test_static_assets_and_role_redirects(client):
     assert root_res.status_code == 302
     assert "/login" in root_res.location
 
+    login_html = client.get("/login").data.decode("utf-8")
+    assert 'id="themeToggleBtn"' in login_html
+
     # Unknown route renders friendly 404 HTML, /api unknown returns JSON 404
     assert client.get("/nonexistent-page").status_code == 404
     api_404 = client.get("/api/nonexistent-endpoint")

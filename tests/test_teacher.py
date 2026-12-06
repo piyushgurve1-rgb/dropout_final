@@ -34,7 +34,12 @@ def test_teacher_scope_enforcement_and_student_block(client):
     csrf_t = _login(client, "teacher1", "Teacher@123")
     headers = {"X-CSRF-Token": csrf_t}
 
-    assert client.get("/teacher").status_code == 200
+    teacher_page = client.get("/teacher")
+    assert teacher_page.status_code == 200
+    t_html = teacher_page.data.decode("utf-8")
+    assert "cohort" not in t_html.lower()
+    assert "Mentor Group Overview" in t_html
+    assert 'id="themeToggleBtn"' in t_html
     list_res = client.get("/api/teacher/students").get_json()
     assigned_ids = {s["id"] for s in list_res["students"]}
     assert len(assigned_ids) >= 1

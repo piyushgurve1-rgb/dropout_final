@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token }}" />
   <title>Teacher Dashboard — Student Performance &amp; Dropout Risk System</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v='2') }}" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -16,7 +17,7 @@
         <span class="sidebar-role">Faculty Mentor</span>
       </div>
       <nav class="sidebar-nav">
-        <button class="nav-item active" data-tab="overview">Mentor Cohort Overview</button>
+        <button class="nav-item active" data-tab="overview">Mentor Group Overview</button>
         <button class="nav-item" data-tab="students">Assigned Students</button>
         <button class="nav-item" data-tab="detail">Student Risk &amp; Progress</button>
         <button class="nav-item" data-tab="security">Account Settings</button>
@@ -30,6 +31,7 @@
           <h1 style="font-size: 1.15rem; color: var(--navy-900);">Faculty Mentor Dashboard</h1>
         </div>
         <div class="topbar-right">
+          <button id="themeToggleBtn" type="button" class="theme-toggle-btn">&#9790; Dark Mode</button>
           <span class="user-chip">{{ current_user.full_name if current_user else 'Teacher' }}</span>
           <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
         </div>
@@ -54,7 +56,7 @@
             <div class="kpi-card">
               <div class="kpi-label">Avg Attendance / SGPA</div>
               <div class="kpi-value" id="tKpiAttSgpa">-</div>
-              <div class="kpi-sub">Assigned student cohort</div>
+              <div class="kpi-sub">Assigned student group</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Open Interventions</div>
@@ -64,7 +66,7 @@
           </div>
 
           <div class="card">
-            <div class="card-header"><h2 class="card-title">Assigned Cohort Risk Breakdown</h2></div>
+            <div class="card-header"><h2 class="card-title">Assigned Group Risk Breakdown</h2></div>
             <div class="chart-box" style="max-width: 460px;"><canvas id="teacherRiskChart"></canvas></div>
           </div>
         </section>
@@ -237,7 +239,7 @@
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/common.js', v='2') }}"></script>
   <script src="{{ url_for('static', filename='js/teacher.js', v='2') }}"></script>
 </body>
 </html>

@@ -1,4 +1,7 @@
 (function () {
+  if (window.AppCommon && typeof window.AppCommon.initThemeToggle === "function") {
+    window.AppCommon.initThemeToggle();
+  }
   const form = document.getElementById("loginForm");
   const errorBox = document.getElementById("loginError");
   const btn = document.getElementById("loginBtn");
