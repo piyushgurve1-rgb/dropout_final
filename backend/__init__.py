@@ -52,6 +52,13 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     def _csrf_guard():
         return enforce_csrf()
 
+    @app.after_request
+    def _prevent_stale_csrf_cache(response):
+        if response.mimetype == "text/html" or request.path.startswith("/api/auth/"):
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            response.headers["Pragma"] = "no-cache"
+        return response
+
     @app.context_processor
     def _inject_template_globals():
         return {

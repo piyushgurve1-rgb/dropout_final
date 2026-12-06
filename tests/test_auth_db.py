@@ -38,6 +38,7 @@ def test_login_page_and_auth_flows(client):
     resp = client.get("/login")
     assert resp.status_code == 200
     assert b"Sign In to Portal" in resp.data
+    assert "no-store" in (resp.headers.get("Cache-Control") or "")
 
     # Unauthenticated /api/auth/me must return 401
     assert client.get("/api/auth/me").status_code == 401
