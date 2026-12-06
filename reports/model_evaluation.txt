@@ -1,0 +1,61 @@
+======================================================================
+STUDENT DROPOUT RISK & PERFORMANCE MODEL EVALUATION REPORT
+======================================================================
+Generated UTC: 2026-12-06T14:30:37.686643+00:00
+Dataset: Indian_College_Student_Dropout_Synthetic_5000.xlsx (n = 5000, synthetic)
+
+WARNING / PROTOTYPE LIMITATION:
+The training dataset is 100% synthetic (5,000 simulated Indian college
+undergraduate records at end of Semester 2). Reported evaluation metrics
+measure fit to the simulation and DO NOT guarantee real-world accuracy.
+Validation on real institutional cohort data is required before deployment.
+
+DATA SPLIT (STRATIFIED):
+  Train: 3000 | Validation: 1000 | Test (untouched): 1000
+
+EXCLUDED FEATURES (Leakage / Metadata / Constant): student_id, outcome_status, dropout_within_12_months, semester_at_prediction, academic_year, admission_year
+INPUT FEATURES (19): attendance_pct, previous_sem_sgpa, current_sem_sgpa, current_cgpa, active_backlogs, failed_subjects_last_sem, internal_marks_pct, assignment_completion_pct, study_hours_per_week, lms_login_days_per_month, library_visits_per_month, mentor_meetings_last_sem, commute_distance_km, programme, specialization, fee_payment_status, scholarship_status, hostel_status, internet_access
+
+MODEL COMPARISON (VALIDATION SET):
+  - LogisticRegression     | CV PR-AUC=0.4366 | Val ROC-AUC=0.8168 | Val PR-AUC=0.4256 | Thr=0.52 | Val Recall=0.6562 | Val Precision=0.2647 | Val F1=0.3772
+  - RandomForest           | CV PR-AUC=0.4196 | Val ROC-AUC=0.8030 | Val PR-AUC=0.4166 | Thr=0.44 | Val Recall=0.7604 | Val Precision=0.2517 | Val F1=0.3782
+  - GradientBoosting       | CV PR-AUC=0.4119 | Val ROC-AUC=0.8093 | Val PR-AUC=0.3830 | Thr=0.55 | Val Recall=0.6667 | Val Precision=0.2896 | Val F1=0.4038
+  - HistGradientBoosting   | CV PR-AUC=0.4143 | Val ROC-AUC=0.7895 | Val PR-AUC=0.3773 | Thr=0.45 | Val Recall=0.6771 | Val Precision=0.2372 | Val F1=0.3514
+  - DecisionTree           | CV PR-AUC=0.3420 | Val ROC-AUC=0.7523 | Val PR-AUC=0.2992 | Thr=0.35 | Val Recall=0.6771 | Val Precision=0.2152 | Val F1=0.3266
+
+SELECTED MODEL: LogisticRegression (Threshold = 0.52 chosen on validation set)
+
+FINAL EVALUATION ON UNTOUCHED TEST SET:
+  Accuracy  : 0.7850
+  Precision : 0.2713
+  Recall    : 0.7216
+  F1-score  : 0.3944
+  ROC-AUC   : 0.8495
+  PR-AUC    : 0.4907
+  Confusion Matrix: TN=715, FP=188 (False Positives), FN=27 (False Negatives), TP=70
+
+CLASSIFICATION REPORT (TEST SET):
+                 precision    recall  f1-score   support
+
+  Continued (0)     0.9636    0.7918    0.8693       903
+Dropped Out (1)     0.2713    0.7216    0.3944        97
+
+       accuracy                         0.7850      1000
+      macro avg     0.6175    0.7567    0.6318      1000
+   weighted avg     0.8965    0.7850    0.8232      1000
+
+PROGRAMME-LEVEL TEST BREAKDOWN:
+  - B.Com   : n=115, actual_dropouts= 9, predicted_dropouts=30, recall=0.6667, precision=0.2000
+  - B.Des   : n= 22, actual_dropouts= 2, predicted_dropouts= 7, recall=1.0000, precision=0.2857
+  - B.Pharm : n= 41, actual_dropouts= 5, predicted_dropouts=12, recall=0.8000, precision=0.3333
+  - B.Sc    : n=131, actual_dropouts=18, predicted_dropouts=37, recall=0.7778, precision=0.3784
+  - B.Tech  : n=295, actual_dropouts=25, predicted_dropouts=68, recall=0.6400, precision=0.2353
+  - BA      : n=110, actual_dropouts=14, predicted_dropouts=34, recall=0.7857, precision=0.3235
+  - BBA     : n=130, actual_dropouts= 9, predicted_dropouts=27, recall=0.5556, precision=0.1852
+  - BCA     : n=156, actual_dropouts=15, predicted_dropouts=43, recall=0.8000, precision=0.2791
+
+SEPARATE PERFORMANCE PREDICTION MODULE:
+  Pass/Fail Prediction: UNAVAILABLE (no verified pass/fail label exists in dataset).
+  SGPA Estimator Model: Ridge
+  SGPA Test Metrics   : MAE=0.4007, RMSE=0.5067, R2=0.8578
+  Limitation: Predicts Semester 2 SGPA from same-semester continuous indicators (excluding CGPA/backlogs).
