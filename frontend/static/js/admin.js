@@ -60,7 +60,6 @@
     document.getElementById("kpiAttCgpa").textContent = `${s.avg_attendance_pct}% / ${s.avg_cgpa}`;
     document.getElementById("kpiBacklogs").textContent = `${s.total_active_backlogs} total active backlogs`;
 
-    document.getElementById("perfNotice").textContent = data.performance_analytics.pass_fail_notice;
     document.getElementById("perfBacklogCount").textContent = data.performance_analytics.students_with_backlogs;
     document.getElementById("perfLowAttCount").textContent = data.performance_analytics.students_below_75_attendance;
 
