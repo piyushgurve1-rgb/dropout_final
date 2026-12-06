@@ -351,7 +351,17 @@
           <div class="grid-2">
             <div class="card">
               <div class="card-header"><h2 class="card-title">User Accounts &amp; Status</h2></div>
-              <div class="table-wrap">
+              <div class="toolbar">
+                <input id="userSearchInput" type="search" placeholder="Search username, name, email..." style="min-width: 210px;" />
+                <select id="userRoleFilter">
+                  <option value="">All Roles</option>
+                  <option value="admin">Admin</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="student">Student</option>
+                </select>
+                <button id="refreshUsersBtn" type="button" class="btn btn-secondary btn-sm">Filter</button>
+              </div>
+              <div class="table-wrap" style="max-height: 460px; overflow-y: auto;">
                 <table>
                   <thead>
                     <tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr>
@@ -473,6 +483,6 @@
   </div>
 
   <script src="{{ url_for('static', filename='js/common.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/admin.js', v='2') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js', v='3') }}"></script>
 </body>
 </html>

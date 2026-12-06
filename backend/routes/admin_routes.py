@@ -342,8 +342,18 @@ def remove_assignment(assignment_id: int):
 @admin_bp.get("/api/admin/users")
 @role_required("admin")
 def list_users():
-    users = User.query.order_by(User.id.asc()).all()
-    return jsonify({"users": [u.to_dict() for u in users]}), 200
+    q = (request.args.get("q") or "").strip().lower()
+    role = (request.args.get("role") or "").strip().lower()
+    query = User.query
+    if role:
+        query = query.filter(User.role == role)
+    users = query.order_by(User.id.desc()).all()
+    if q:
+        users = [
+            u for u in users
+            if q in f"{u.username} {u.full_name} {u.email}".lower()
+        ]
+    return jsonify({"users": [u.to_dict() for u in users], "total": len(users)}), 200
 
 
 @admin_bp.patch("/api/admin/users/<int:user_id>/status")

@@ -218,20 +218,25 @@
   }
 
   async function loadUsers() {
-    const data = await apiFetch("/api/admin/users");
+    const q = encodeURIComponent((document.getElementById("userSearchInput")?.value || "").trim());
+    const role = encodeURIComponent(document.getElementById("userRoleFilter")?.value || "");
+    const data = await apiFetch(`/api/admin/users?q=${q}&role=${role}`);
     const tbody = document.getElementById("usersTableBody");
-    tbody.innerHTML = (data.users || []).slice(0, 60).map((u) => `
-      <tr>
-        <td><code>${escapeHtml(u.username)}</code></td>
-        <td>${escapeHtml(u.full_name)}</td>
-        <td>${escapeHtml(u.role)}</td>
-        <td>${u.is_active ? '<span class="badge badge-low">Active</span>' : '<span class="badge badge-high">Disabled</span>'}</td>
-        <td>
-          <button class="btn btn-secondary btn-sm" data-toggle-user="${u.id}" data-next="${!u.is_active}">
-            ${u.is_active ? "Disable" : "Enable"}
-          </button>
-        </td>
-      </tr>`).join("");
+    const users = data.users || [];
+    tbody.innerHTML = users.length
+      ? users.map((u) => `
+        <tr>
+          <td><code>${escapeHtml(u.username)}</code></td>
+          <td>${escapeHtml(u.full_name)}</td>
+          <td>${escapeHtml(u.role)}</td>
+          <td>${u.is_active ? '<span class="badge badge-low">Active</span>' : '<span class="badge badge-high">Disabled</span>'}</td>
+          <td>
+            <button class="btn btn-secondary btn-sm" data-toggle-user="${u.id}" data-next="${!u.is_active}">
+              ${u.is_active ? "Disable" : "Enable"}
+            </button>
+          </td>
+        </tr>`).join("")
+      : '<tr><td colspan="5">No matching user accounts found.</td></tr>';
   }
 
   function openStudentModal(studentObj = null) {
@@ -267,6 +272,8 @@
     });
 
     document.getElementById("refreshStudentsBtn").addEventListener("click", loadStudents);
+    document.getElementById("refreshUsersBtn")?.addEventListener("click", loadUsers);
+    document.getElementById("userRoleFilter")?.addEventListener("change", loadUsers);
     document.getElementById("openAddStudentBtn").addEventListener("click", () => openStudentModal(null));
     document.getElementById("closeStudentModalBtn").addEventListener("click", () => document.getElementById("studentModal").classList.add("hidden"));
     document.getElementById("cancelStudentModalBtn").addEventListener("click", () => document.getElementById("studentModal").classList.add("hidden"));

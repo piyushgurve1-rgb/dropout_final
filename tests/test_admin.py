@@ -89,6 +89,11 @@ def test_admin_dashboard_and_crud_workflows(client):
     dup_st = client.post("/api/admin/students", json=_valid_student_payload(email="other@college.edu"), headers=headers)
     assert dup_st.status_code == 400
 
+    # Newly added student appears at top of /api/admin/users and can be searched
+    users_res = client.get("/api/admin/users?q=ind2025999&role=student").get_json()
+    assert len(users_res["users"]) == 1
+    assert users_res["users"][0]["username"] == "ind2025999"
+
     # Create teacher + assign new student + delete assignment
     create_t = client.post(
         "/api/admin/teachers",
