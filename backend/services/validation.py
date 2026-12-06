@@ -134,5 +134,7 @@ def validate_academic_payload(payload: dict[str, Any]) -> dict[str, Any]:
             cleaned[field] = _validate_numeric(payload, field)
 
     if "semester" in payload and payload["semester"] is not None:
-        cleaned["semester"] = _validate_numeric({"semester": payload["semester"]}, "current_semester")
+        cleaned["semester"] = _validate_numeric(
+            {"current_semester": payload["semester"]}, "current_semester"
+        )
     return cleaned

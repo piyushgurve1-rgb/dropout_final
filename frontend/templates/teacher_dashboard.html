@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>Teacher Dashboard — Student Performance &amp; Dropout Risk System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">Academic Monitor</div>
+        <span class="sidebar-role">Faculty Mentor</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="overview">Mentor Cohort Overview</button>
+        <button class="nav-item" data-tab="students">Assigned Students</button>
+        <button class="nav-item" data-tab="detail">Student Risk &amp; Progress</button>
+        <button class="nav-item" data-tab="security">Account Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        Prototype thresholds:<br />
+        Low &lt; {{ (risk_low_threshold * 100)|int }}% &bull;
+        Mod {{ (risk_low_threshold * 100)|int }}–{{ (risk_high_threshold * 100)|int }}% &bull;
+        High &gt; {{ (risk_high_threshold * 100)|int }}%
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <h1 style="font-size: 1.15rem; color: var(--navy-900);">Faculty Mentor Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="user-chip">{{ current_user.full_name if current_user else 'Teacher' }}</span>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <div class="banner-notice">
+          <strong>Mentor Scope &amp; Prototype Notice:</strong> You only view students assigned to your mentorship unless authorized by administration.
+          Contributing factors indicate statistical sensitivity in synthetic data, not proven causation.
+        </div>
+
+        <div id="teacherAlert" class="hidden" role="alert"></div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Assigned Students</div>
+              <div class="kpi-value" id="tKpiTotal">-</div>
+              <div class="kpi-sub" id="tKpiDept">Department scope</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">High Risk Alerts</div>
+              <div class="kpi-value" id="tKpiHigh" style="color: var(--risk-high-text);">-</div>
+              <div class="kpi-sub" id="tKpiModLow">Moderate / Low</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg Attendance / SGPA</div>
+              <div class="kpi-value" id="tKpiAttSgpa">-</div>
+              <div class="kpi-sub">Assigned student cohort</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Open Interventions</div>
+              <div class="kpi-value" id="tKpiInterventions">-</div>
+              <div class="kpi-sub">Pending mentor follow-ups</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Assigned Cohort Risk Breakdown</h2></div>
+            <div class="chart-box" style="max-width: 460px;"><canvas id="teacherRiskChart"></canvas></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: ASSIGNED STUDENTS -->
+        <section id="tab-students" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Assigned Students</h2></div>
+            <div class="toolbar">
+              <input id="tSearchInput" type="search" placeholder="Search ID, name, programme..." style="min-width: 240px;" />
+              <select id="tRiskFilter">
+                <option value="">All Risk Levels</option>
+                <option value="High Risk">High Risk</option>
+                <option value="Moderate Risk">Moderate Risk</option>
+                <option value="Low Risk">Low Risk</option>
+              </select>
+              <button id="tFilterBtn" class="btn btn-secondary btn-sm">Filter</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Programme</th>
+                    <th>Att %</th>
+                    <th>SGPA / CGPA</th>
+                    <th>Backlogs</th>
+                    <th>Risk Category</th>
+                    <th>Prob %</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="teacherStudentsBody">
+                  <tr><td colspan="9">Loading assigned students...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: STUDENT DETAIL, UPDATE ACADEMIC RECORD, PROGRESS & INTERVENTIONS -->
+        <section id="tab-detail" class="tab-panel hidden">
+          <div id="detailPlaceholder" class="card">
+            <p style="color: var(--slate-500);">Select any assigned student from the <strong>Assigned Students</strong> tab to view risk factors, update attendance/marks, track progress, and record mentoring interventions.</p>
+          </div>
+          <div id="detailContent" class="hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 id="detailName" class="card-title">-</h2>
+                  <p id="detailMeta" style="font-size: 0.85rem; color: var(--slate-500);"></p>
+                </div>
+                <div id="detailRiskBadge"></div>
+              </div>
+              <div class="grid-2" style="margin-bottom: 0;">
+                <div>
+                  <h3 style="font-size: 0.92rem; color: var(--navy-800); margin-bottom: 0.45rem;">Prediction &amp; Top Contributing Factors</h3>
+                  <p id="detailPredSummary" style="font-size: 0.9rem; margin-bottom: 0.4rem;"></p>
+                  <p id="detailDisclaimer" style="font-size: 0.78rem; color: var(--slate-500); margin-bottom: 0.5rem;"></p>
+                  <ul id="detailFactorsList" style="padding-left: 1.2rem; font-size: 0.86rem;"></ul>
+                </div>
+                <div>
+                  <h3 style="font-size: 0.92rem; color: var(--navy-800); margin-bottom: 0.45rem;">Suggested Academic Interventions</h3>
+                  <ul id="detailSuggestionsList" style="padding-left: 1.2rem; font-size: 0.86rem;"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Progress &amp; Risk Trend Over Time</h2></div>
+                <div class="chart-box"><canvas id="studentTrendChart"></canvas></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Record Mentoring Intervention Note</h2></div>
+                <form id="interventionForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label>Category</label>
+                      <select name="category">
+                        <option value="Attendance & Academic Support">Attendance &amp; Academic Support</option>
+                        <option value="Remedial Coaching">Remedial Coaching</option>
+                        <option value="Financial / Scholarship Aid">Financial / Scholarship Aid</option>
+                        <option value="Personal Counselling">Personal Counselling</option>
+                      </select>
+                    </div>
+                    <div class="form-group"><label>Follow-Up Date</label><input name="follow_up_date" type="date" /></div>
+                  </div>
+                  <div class="form-group"><label>Mentor Note (Internal) *</label><textarea name="note" rows="2" required placeholder="Observations from student meeting..."></textarea></div>
+                  <div class="form-group"><label>Action Plan</label><input name="action_plan" placeholder="e.g. Attend weekly remedial math clinic" /></div>
+                  <div class="form-group"><label>Constructive Notice to Student (Optional, Student-Safe)</label><input name="student_feedback" placeholder="e.g. Please meet Dr. Sharma during office hours this week." /></div>
+                  <button type="submit" class="btn btn-primary btn-sm">Save Intervention Note</button>
+                </form>
+                <div id="interventionsList" style="margin-top: 1rem; display: grid; gap: 0.6rem;"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Update Attendance, Marks &amp; Academic Metrics (Recalculates Risk)</h2></div>
+              <form id="teacherAcademicForm">
+                <div class="form-grid">
+                  <div class="form-group"><label>Semester</label><input name="semester" type="number" min="1" max="12" required /></div>
+                  <div class="form-group"><label>Attendance (%)</label><input name="attendance_pct" type="number" step="0.1" min="0" max="100" required /></div>
+                  <div class="form-group"><label>Previous Sem SGPA</label><input name="previous_sem_sgpa" type="number" step="0.01" min="0" max="10" required /></div>
+                  <div class="form-group"><label>Current Sem SGPA</label><input name="current_sem_sgpa" type="number" step="0.01" min="0" max="10" required /></div>
+                  <div class="form-group"><label>Current CGPA</label><input name="current_cgpa" type="number" step="0.01" min="0" max="10" required /></div>
+                  <div class="form-group"><label>Active Backlogs</label><input name="active_backlogs" type="number" min="0" max="30" required /></div>
+                  <div class="form-group"><label>Backlogs Cleared</label><input name="backlogs_cleared" type="number" min="0" max="30" required /></div>
+                  <div class="form-group"><label>Failed Subjects Last Sem</label><input name="failed_subjects_last_sem" type="number" min="0" max="20" required /></div>
+                  <div class="form-group"><label>Internal Marks (%)</label><input name="internal_marks_pct" type="number" step="0.1" min="0" max="100" required /></div>
+                  <div class="form-group"><label>Assignment Completion (%)</label><input name="assignment_completion_pct" type="number" step="0.1" min="0" max="100" required /></div>
+                  <div class="form-group"><label>Study Hours / Week</label><input name="study_hours_per_week" type="number" step="0.5" min="0" max="100" required /></div>
+                  <div class="form-group"><label>LMS Login Days / Month</label><input name="lms_login_days_per_month" type="number" min="0" max="31" required /></div>
+                  <div class="form-group"><label>Library Visits / Month</label><input name="library_visits_per_month" type="number" min="0" max="60" required /></div>
+                  <div class="form-group"><label>Mentor Meetings Last Sem</label><input name="mentor_meetings_last_sem" type="number" min="0" max="30" required /></div>
+                  <div class="form-group">
+                    <label>Fee Payment Status</label>
+                    <select name="fee_payment_status" required><option value="Paid">Paid</option><option value="Partially Paid">Partially Paid</option><option value="Pending">Pending</option></select>
+                  </div>
+                  <div class="form-group">
+                    <label>Scholarship Status</label>
+                    <select name="scholarship_status" required><option value="No">No</option><option value="Yes">Yes</option></select>
+                  </div>
+                  <div class="form-group"><label>Commute Distance (km)</label><input name="commute_distance_km" type="number" step="0.5" min="0" max="150" required /></div>
+                  <div class="form-group">
+                    <label>Hostel Status</label>
+                    <select name="hostel_status" required><option value="Hostel">Hostel</option><option value="Day Scholar">Day Scholar</option></select>
+                  </div>
+                  <div class="form-group">
+                    <label>Internet Access</label>
+                    <select name="internet_access" required><option value="Reliable">Reliable</option><option value="Limited">Limited</option></select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Academic Record &amp; Refresh Prediction</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PASSWORD -->
+        <section id="tab-security" class="tab-panel hidden">
+          <div class="card" style="max-width: 480px;">
+            <div class="card-header"><h2 class="card-title">Change Password</h2></div>
+            <div id="passwordAlert" class="hidden"></div>
+            <form id="changePasswordForm">
+              <div class="form-group"><label for="currentPassword">Current Password</label><input id="currentPassword" type="password" required /></div>
+              <div class="form-group"><label for="newPassword">New Password</label><input id="newPassword" type="password" required /></div>
+              <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/teacher.js') }}"></script>
+</body>
+</html>
