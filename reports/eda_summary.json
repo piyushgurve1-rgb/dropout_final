@@ -1,0 +1,342 @@
+{
+  "dataset_path": "C:\\Users\\piyus\\OneDrive\\Desktop\\dropout_prediction2\\data\\Indian_College_Student_Dropout_Synthetic_5000.xlsx",
+  "sheets": [
+    "Student_Data",
+    "Column_Guide",
+    "Dataset_Summary",
+    "Modeling_Notes"
+  ],
+  "rows": 5000,
+  "columns": 25,
+  "missing_values_total": 0,
+  "missing_by_column": {
+    "student_id": 0,
+    "academic_year": 0,
+    "admission_year": 0,
+    "programme": 0,
+    "specialization": 0,
+    "semester_at_prediction": 0,
+    "attendance_pct": 0,
+    "previous_sem_sgpa": 0,
+    "current_sem_sgpa": 0,
+    "current_cgpa": 0,
+    "active_backlogs": 0,
+    "failed_subjects_last_sem": 0,
+    "internal_marks_pct": 0,
+    "assignment_completion_pct": 0,
+    "study_hours_per_week": 0,
+    "lms_login_days_per_month": 0,
+    "library_visits_per_month": 0,
+    "mentor_meetings_last_sem": 0,
+    "fee_payment_status": 0,
+    "scholarship_status": 0,
+    "commute_distance_km": 0,
+    "hostel_status": 0,
+    "internet_access": 0,
+    "dropout_within_12_months": 0,
+    "outcome_status": 0
+  },
+  "exact_duplicate_rows": 0,
+  "duplicate_student_ids": 0,
+  "constant_columns": [
+    "semester_at_prediction"
+  ],
+  "outcome_status_duplicates_target": true,
+  "excluded_columns": [
+    "student_id",
+    "outcome_status",
+    "dropout_within_12_months",
+    "semester_at_prediction",
+    "academic_year",
+    "admission_year"
+  ],
+  "numeric_features": [
+    "attendance_pct",
+    "previous_sem_sgpa",
+    "current_sem_sgpa",
+    "current_cgpa",
+    "active_backlogs",
+    "failed_subjects_last_sem",
+    "internal_marks_pct",
+    "assignment_completion_pct",
+    "study_hours_per_week",
+    "lms_login_days_per_month",
+    "library_visits_per_month",
+    "mentor_meetings_last_sem",
+    "commute_distance_km"
+  ],
+  "categorical_features": [
+    "programme",
+    "specialization",
+    "fee_payment_status",
+    "scholarship_status",
+    "hostel_status",
+    "internet_access"
+  ],
+  "target_distribution": {
+    "continued_0": 4517,
+    "dropped_out_1": 483,
+    "dropout_rate_pct": 9.66
+  },
+  "correlations_with_target": {
+    "current_sem_sgpa": -0.3212,
+    "attendance_pct": -0.3154,
+    "current_cgpa": -0.3143,
+    "previous_sem_sgpa": -0.29,
+    "internal_marks_pct": -0.2481,
+    "assignment_completion_pct": -0.2357,
+    "lms_login_days_per_month": -0.2178,
+    "study_hours_per_week": -0.1974,
+    "library_visits_per_month": -0.1086,
+    "commute_distance_km": 0.0407,
+    "mentor_meetings_last_sem": 0.0521,
+    "failed_subjects_last_sem": 0.3235,
+    "active_backlogs": 0.3426
+  },
+  "outliers_iqr": {
+    "attendance_pct": {
+      "q1": 68.2,
+      "q3": 85.5,
+      "iqr": 17.3,
+      "lower_bound": 42.25,
+      "upper_bound": 111.45,
+      "outlier_count": 19,
+      "outlier_pct": 0.38,
+      "min": 30.2,
+      "max": 100.0
+    },
+    "previous_sem_sgpa": {
+      "q1": 5.92,
+      "q3": 7.36,
+      "iqr": 1.44,
+      "lower_bound": 3.76,
+      "upper_bound": 9.52,
+      "outlier_count": 24,
+      "outlier_pct": 0.48,
+      "min": 3.09,
+      "max": 10.0
+    },
+    "current_sem_sgpa": {
+      "q1": 5.7475,
+      "q3": 7.61,
+      "iqr": 1.8625,
+      "lower_bound": 2.9538,
+      "upper_bound": 10.4038,
+      "outlier_count": 16,
+      "outlier_pct": 0.32,
+      "min": 2.0,
+      "max": 10.0
+    },
+    "current_cgpa": {
+      "q1": 5.86,
+      "q3": 7.47,
+      "iqr": 1.61,
+      "lower_bound": 3.445,
+      "upper_bound": 9.885,
+      "outlier_count": 23,
+      "outlier_pct": 0.46,
+      "min": 2.44,
+      "max": 10.0
+    },
+    "active_backlogs": {
+      "q1": 0.0,
+      "q3": 1.0,
+      "iqr": 1.0,
+      "lower_bound": -1.5,
+      "upper_bound": 2.5,
+      "outlier_count": 223,
+      "outlier_pct": 4.46,
+      "min": 0.0,
+      "max": 7.0
+    },
+    "failed_subjects_last_sem": {
+      "q1": 0.0,
+      "q3": 1.0,
+      "iqr": 1.0,
+      "lower_bound": -1.5,
+      "upper_bound": 2.5,
+      "outlier_count": 262,
+      "outlier_pct": 5.24,
+      "min": 0.0,
+      "max": 7.0
+    },
+    "internal_marks_pct": {
+      "q1": 42.1,
+      "q3": 57.6,
+      "iqr": 15.5,
+      "lower_bound": 18.85,
+      "upper_bound": 80.85,
+      "outlier_count": 31,
+      "outlier_pct": 0.62,
+      "min": 12.0,
+      "max": 89.0
+    },
+    "assignment_completion_pct": {
+      "q1": 66.1,
+      "q3": 86.7,
+      "iqr": 20.6,
+      "lower_bound": 35.2,
+      "upper_bound": 117.6,
+      "outlier_count": 13,
+      "outlier_pct": 0.26,
+      "min": 27.0,
+      "max": 100.0
+    },
+    "study_hours_per_week": {
+      "q1": 8.975,
+      "q3": 17.2,
+      "iqr": 8.225,
+      "lower_bound": -3.3625,
+      "upper_bound": 29.5375,
+      "outlier_count": 7,
+      "outlier_pct": 0.14,
+      "min": 1.0,
+      "max": 32.8
+    },
+    "lms_login_days_per_month": {
+      "q1": 8.0,
+      "q3": 17.0,
+      "iqr": 9.0,
+      "lower_bound": -5.5,
+      "upper_bound": 30.5,
+      "outlier_count": 0,
+      "outlier_pct": 0.0,
+      "min": 0.0,
+      "max": 30.0
+    },
+    "library_visits_per_month": {
+      "q1": 2.0,
+      "q3": 6.0,
+      "iqr": 4.0,
+      "lower_bound": -4.0,
+      "upper_bound": 12.0,
+      "outlier_count": 16,
+      "outlier_pct": 0.32,
+      "min": 0.0,
+      "max": 15.0
+    },
+    "mentor_meetings_last_sem": {
+      "q1": 1.0,
+      "q3": 2.0,
+      "iqr": 1.0,
+      "lower_bound": -0.5,
+      "upper_bound": 3.5,
+      "outlier_count": 346,
+      "outlier_pct": 6.92,
+      "min": 0.0,
+      "max": 7.0
+    },
+    "commute_distance_km": {
+      "q1": 3.3,
+      "q3": 12.8,
+      "iqr": 9.5,
+      "lower_bound": -10.95,
+      "upper_bound": 27.05,
+      "outlier_count": 179,
+      "outlier_pct": 3.58,
+      "min": 0.2,
+      "max": 45.0
+    }
+  },
+  "has_legitimate_pass_fail_target": false,
+  "workbook_metadata": {
+    "column_guide_rows": 25,
+    "dataset_summary": [
+      {
+        "metric": "Dataset type",
+        "value": "Synthetic; not actual institutional records"
+      },
+      {
+        "metric": "Rows",
+        "value": 5000
+      },
+      {
+        "metric": "Columns",
+        "value": 25
+      },
+      {
+        "metric": "Prediction point",
+        "value": "End of Semester 2"
+      },
+      {
+        "metric": "Prediction horizon",
+        "value": "Following 12 months"
+      },
+      {
+        "metric": "Population",
+        "value": "Indian undergraduate programme simulation"
+      },
+      {
+        "metric": "Dropout records",
+        "value": 483
+      },
+      {
+        "metric": "Continued records",
+        "value": 4517
+      },
+      {
+        "metric": "Dropout prevalence (%)",
+        "value": 9.66
+      },
+      {
+        "metric": "Missing values",
+        "value": 0
+      },
+      {
+        "metric": "Duplicate IDs",
+        "value": 0
+      },
+      {
+        "metric": "Random seed",
+        "value": 20261206
+      },
+      {
+        "metric": "Limitation",
+        "value": "Outcomes are simulated, not verified real dropout outcomes."
+      }
+    ],
+    "modeling_notes": [
+      {
+        "topic": "Prediction setup",
+        "guidance": "One row per student; features measured at end of Semester 2; target is outcome in next 12 months."
+      },
+      {
+        "topic": "Target",
+        "guidance": "dropout_within_12_months (binary)."
+      },
+      {
+        "topic": "Exclude from inputs",
+        "guidance": "student_id, outcome_status and target column."
+      },
+      {
+        "topic": "Split",
+        "guidance": "Use stratified train/test split."
+      },
+      {
+        "topic": "Leakage",
+        "guidance": "Only use information available by end of Semester 2."
+      },
+      {
+        "topic": "Evaluation",
+        "guidance": "Recall, precision, F1, PR-AUC, ROC-AUC and confusion matrix."
+      },
+      {
+        "topic": "Imbalance",
+        "guidance": "Apply class weights/resampling only within training folds."
+      },
+      {
+        "topic": "Validation",
+        "guidance": "Validate on real later-cohort college records before deployment."
+      },
+      {
+        "topic": "Fairness",
+        "guidance": "Review errors across programmes; do not use scores for punitive decisions."
+      },
+      {
+        "topic": "Warning",
+        "guidance": "High test scores on synthetic data measure fit to the simulation, not real-world predictive ability."
+      }
+    ]
+  },
+  "eda_plot_path": "C:\\Users\\piyus\\OneDrive\\Desktop\\dropout_prediction2\\reports\\eda_report.png"
+}
