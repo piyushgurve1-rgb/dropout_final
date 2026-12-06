@@ -63,12 +63,6 @@
     document.getElementById("perfNotice").textContent = data.performance_analytics.pass_fail_notice;
     document.getElementById("perfBacklogCount").textContent = data.performance_analytics.students_with_backlogs;
     document.getElementById("perfLowAttCount").textContent = data.performance_analytics.students_below_75_attendance;
-    const ms = data.model_summary;
-    if (ms && ms.selected_model) {
-      const auc = ms.test_metrics ? ms.test_metrics.roc_auc : "-";
-      const rec = ms.test_metrics ? ms.test_metrics.recall : "-";
-      document.getElementById("modelSummaryText").textContent = `${ms.selected_model} (Test ROC-AUC: ${auc}, Recall: ${rec})`;
-    }
 
     if (typeof Chart !== "undefined") {
       const rCtx = document.getElementById("riskChart").getContext("2d");
