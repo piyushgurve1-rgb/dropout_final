@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from werkzeug.exceptions import HTTPException
@@ -73,7 +73,15 @@ def create_app(config_class: type[Config] = Config) -> Flask:
     def not_found(err):
         if request.path.startswith("/api/"):
             return jsonify({"error": "Requested resource was not found."}), 404
-        return jsonify({"error": "Page not found."}), 404
+        return (
+            render_template(
+                "error.html",
+                code=404,
+                title="Page Not Found",
+                message="The requested page could not be found.",
+            ),
+            404,
+        )
 
     @app.errorhandler(500)
     def internal_error(err):

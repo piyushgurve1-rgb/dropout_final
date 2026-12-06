@@ -6,7 +6,7 @@ import secrets
 from functools import wraps
 from typing import Callable
 
-from flask import current_app, g, jsonify, redirect, request, session, url_for
+from flask import current_app, g, jsonify, redirect, render_template, request, session, url_for
 
 from backend.models.schema import User, db
 
@@ -119,7 +119,12 @@ def role_required(*allowed_roles: str) -> Callable:
                 if _is_api_request():
                     return jsonify({"error": "Forbidden: insufficient role permissions."}), 403
                 return (
-                    jsonify({"error": "Forbidden: you do not have permission to access this portal."}),
+                    render_template(
+                        "error.html",
+                        code=403,
+                        title="Access Denied",
+                        message="You do not have permission to access this portal.",
+                    ),
                     403,
                 )
             return view(*args, **kwargs)
