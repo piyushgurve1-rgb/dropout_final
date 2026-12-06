@@ -22,7 +22,7 @@
         <button class="nav-item" data-tab="security">Account Settings</button>
       </nav>
       <div class="sidebar-footer">
-        Prototype thresholds:<br />
+        Risk thresholds:<br />
         Low &lt; {{ (risk_low_threshold * 100)|int }}% &bull;
         Mod {{ (risk_low_threshold * 100)|int }}–{{ (risk_high_threshold * 100)|int }}% &bull;
         High &gt; {{ (risk_high_threshold * 100)|int }}%
@@ -42,11 +42,6 @@
       </header>
 
       <main class="content-body">
-        <div class="banner-notice">
-          <strong>Mentor Scope &amp; Prototype Notice:</strong> You only view students assigned to your mentorship unless authorized by administration.
-          Contributing factors indicate statistical sensitivity in synthetic data, not proven causation.
-        </div>
-
         <div id="teacherAlert" class="hidden" role="alert"></div>
 
         <!-- TAB 1: OVERVIEW -->

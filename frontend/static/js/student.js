@@ -26,7 +26,7 @@
     // Performance outlook (SGPA estimator + explicit unavailable Pass/Fail notice)
     const outlook = data.performance_outlook || {};
     document.getElementById("sOutlookBox").innerHTML = `
-      <div><strong>Prototype SGPA Estimate:</strong> ${outlook.sgpa_prediction_available ? outlook.estimated_sgpa : "Unavailable"}</div>
+      <div><strong>Estimated SGPA:</strong> ${outlook.sgpa_prediction_available ? outlook.estimated_sgpa : "Unavailable"}</div>
       <div style="font-size:0.82rem; color:var(--slate-700); margin-top:0.35rem;">${escapeHtml(outlook.pass_fail_notice || "")}</div>
       ${outlook.limitations ? `<div style="font-size:0.78rem; color:var(--slate-500); margin-top:0.25rem;">${escapeHtml(outlook.limitations)}</div>` : ""}
     `;
