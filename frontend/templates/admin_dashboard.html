@@ -24,12 +24,6 @@
         <button class="nav-item" data-tab="prediction">ML Risk Simulator</button>
         <button class="nav-item" data-tab="users">Users &amp; Account Status</button>
       </nav>
-      <div class="sidebar-footer">
-        Risk thresholds:<br />
-        Low &lt; {{ (risk_low_threshold * 100)|int }}% &bull;
-        Mod {{ (risk_low_threshold * 100)|int }}–{{ (risk_high_threshold * 100)|int }}% &bull;
-        High &gt; {{ (risk_high_threshold * 100)|int }}%
-      </div>
     </aside>
 
     <div class="main-area">
