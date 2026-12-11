@@ -1,4 +1,3 @@
-"""Machine Learning REST APIs for dropout prediction, SGPA estimation, metadata, and health."""
 from __future__ import annotations
 
 import json
@@ -34,7 +33,6 @@ def _resolve_feature_payload(user, data: dict) -> tuple[dict, Student | None, tu
         if rec is None:
             return {}, None, (jsonify({"error": "Student has no academic record yet."}), 400)
         base_features = rec.to_ml_feature_dict(student_obj)
-        # Allow simulation overrides if supplied alongside student_db_id
         for k, v in data.items():
             if k in base_features and v is not None and str(v).strip() != "":
                 base_features[k] = v

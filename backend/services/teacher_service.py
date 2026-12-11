@@ -1,4 +1,3 @@
-"""Teacher service enforcing assigned-student scope, academic updates, and interventions."""
 from __future__ import annotations
 
 import json
@@ -74,7 +73,6 @@ def serialize_student_for_teacher(student: Student, include_history: bool = Fals
         1 for n in student.intervention_notes if n.status != "Resolved"
     )
     if include_history:
-        # Chronological history (oldest -> newest) for Chart.js improvement tracking
         payload["academic_history"] = [r.to_dict() for r in reversed(student.academic_records)]
         payload["prediction_history"] = [
             serialize_prediction(p) for p in reversed(student.predictions)
@@ -156,7 +154,6 @@ def add_intervention_note(
     )
     db.session.add(note)
 
-    # Optional constructive student-safe feedback notice (strictly no dropout terminology)
     student_feedback = str(payload.get("student_feedback") or "").strip()
     if student_feedback:
         db.session.add(

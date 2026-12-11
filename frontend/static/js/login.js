@@ -26,7 +26,6 @@
         }
       }
     } catch (_) {
-      // Fall back to server-rendered meta token if fetch fails transiently.
     }
     return csrfMeta ? csrfMeta.getAttribute("content") : "";
   }

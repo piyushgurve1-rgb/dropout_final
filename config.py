@@ -1,4 +1,3 @@
-"""Central application and ML configuration."""
 from __future__ import annotations
 
 import os
@@ -22,7 +21,7 @@ def _get_float_env(name: str, default: float) -> float:
 
 
 class Config:
-    """Base configuration with secure defaults."""
+    
 
     BASE_DIR = BASE_DIR
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-in-production-9f4e2a1c8b7d")
@@ -37,14 +36,9 @@ class Config:
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Configurable dropout risk classification thresholds (prototype defaults)
-    # Low Risk: prob < RISK_LOW_THRESHOLD (35%)
-    # Moderate Risk: RISK_LOW_THRESHOLD <= prob <= RISK_HIGH_THRESHOLD (35% - 65%)
-    # High Risk: prob > RISK_HIGH_THRESHOLD (65%)
     RISK_LOW_THRESHOLD = _get_float_env("RISK_LOW_THRESHOLD", 0.35)
     RISK_HIGH_THRESHOLD = _get_float_env("RISK_HIGH_THRESHOLD", 0.65)
 
-    # Dataset & ML Artifact paths
     DATASET_PATH = str(BASE_DIR / os.getenv("DATASET_PATH", "data/Indian_College_Student_Dropout_Synthetic_5000.xlsx"))
     MODEL_PATH = str(BASE_DIR / os.getenv("MODEL_PATH", "models/dropout_model.joblib"))
     MODEL_METADATA_PATH = str(BASE_DIR / os.getenv("MODEL_METADATA_PATH", "models/model_metadata.json"))
@@ -56,7 +50,7 @@ class Config:
 
 
 class TestingConfig(Config):
-    """Configuration used by automated pytest suite."""
+    
 
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"

@@ -76,7 +76,7 @@ def select_best_threshold(
             if best_meeting_recall is None or metrics["f1_score"] > best_meeting_recall["f1_score"]:
                 best_meeting_recall = metrics
 
-    return best_meeting_recall if best_meeting_recall is not None else best_overall_f1  # type: ignore[return-value]
+    return best_meeting_recall if best_meeting_recall is not None else best_overall_f1
 
 
 def compute_regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:

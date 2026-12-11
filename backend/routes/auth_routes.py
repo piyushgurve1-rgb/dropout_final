@@ -1,4 +1,3 @@
-"""Authentication routes: login, logout, current user, CSRF token, and password change."""
 from __future__ import annotations
 
 import re
@@ -103,7 +102,6 @@ def current_user_endpoint():
     if user.role == "teacher" and user.teacher_profile:
         payload["teacher_profile"] = user.teacher_profile.to_dict()
     elif user.role == "student" and user.student_profile:
-        # Strictly return safe profile fields only — never expose risk predictions.
         payload["student_profile"] = user.student_profile.to_profile_dict()
     return jsonify(payload), 200
 

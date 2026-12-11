@@ -1,4 +1,3 @@
-"""Student portal service strictly excluding all dropout risk and internal analytics."""
 from __future__ import annotations
 
 from typing import Any
@@ -68,7 +67,6 @@ def get_student_dashboard_payload(student: Student) -> dict[str, Any]:
         except Exception:
             pass
 
-    # Chronological academic history for progress charts (strictly no prediction/risk records)
     history = [r.to_dict() for r in reversed(student.academic_records)]
 
     notices = (

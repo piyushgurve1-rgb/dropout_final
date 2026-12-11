@@ -1,4 +1,4 @@
-/* Shared frontend helpers: theme switching, CSRF-aware fetch, escaping, alerts, badges */
+
 (function () {
   function syncChartTheme(theme) {
     if (typeof Chart === "undefined") return;
@@ -16,7 +16,6 @@
     try {
       localStorage.setItem("theme", normalized);
     } catch (_) {
-      // ignore storage failure
     }
     const btn = document.getElementById("themeToggleBtn");
     if (btn) {

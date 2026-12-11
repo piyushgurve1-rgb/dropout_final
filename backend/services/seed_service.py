@@ -1,4 +1,3 @@
-"""Idempotent database seeding service for prototype evaluation."""
 from __future__ import annotations
 
 import json
@@ -130,7 +129,6 @@ def seed_initial_data(sample_students: int = 80, run_predictions: bool = True) -
         db.session.add(teacher2)
         db.session.flush()
 
-    # Global college notice (strictly academic — no dropout or risk terms)
     if Notification.query.filter_by(student_db_id=None).first() is None:
         db.session.add(
             Notification(
@@ -150,7 +148,6 @@ def seed_initial_data(sample_students: int = 80, run_predictions: bool = True) -
         dataset_path = Path(Config.DATASET_PATH)
         if dataset_path.exists():
             df = pd.read_excel(dataset_path, sheet_name="Student_Data")
-            # Ensure deterministic diverse sample prioritizing a B.Tech student first for student1/teacher1
             btech_first = df[df["programme"] == "B.Tech"].head(1)
             remaining_df = df.drop(btech_first.index).head(max(0, sample_students - len(btech_first)))
             sample_df = pd.concat([btech_first, remaining_df], ignore_index=True)

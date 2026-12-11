@@ -1,4 +1,3 @@
-"""Initial configuration and health check tests."""
 from __future__ import annotations
 
 from backend import create_app

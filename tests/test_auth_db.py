@@ -1,4 +1,3 @@
-"""Tests for database schema, seeding, session authentication, CSRF, and password security."""
 import pytest
 
 from backend import create_app
@@ -40,16 +39,13 @@ def test_login_page_and_auth_flows(client):
     assert b"Sign In to Portal" in resp.data
     assert "no-store" in (resp.headers.get("Cache-Control") or "")
 
-    # Unauthenticated /api/auth/me must return 401
     assert client.get("/api/auth/me").status_code == 401
 
-    # Because /login issued a session CSRF token, POST /api/auth/login without it is blocked (403)
     no_csrf_login = client.post("/api/auth/login", json={"username": "admin", "password": "wrong"})
     assert no_csrf_login.status_code == 403
 
     csrf_init = client.get("/api/auth/csrf").get_json()["csrf_token"]
 
-    # Invalid password with valid CSRF returns 401
     bad_login = client.post(
         "/api/auth/login",
         json={"username": "admin", "password": "wrong"},
@@ -57,7 +53,6 @@ def test_login_page_and_auth_flows(client):
     )
     assert bad_login.status_code == 401
 
-    # Valid login sets session and rotates CSRF token
     ok_login = client.post(
         "/api/auth/login",
         json={"username": "admin", "password": "Admin@123"},
@@ -73,11 +68,9 @@ def test_login_page_and_auth_flows(client):
     assert me.status_code == 200
     assert me.get_json()["user"]["username"] == "admin"
 
-    # Mutating endpoint without CSRF token must be rejected (403)
     no_csrf_logout = client.post("/api/auth/logout")
     assert no_csrf_logout.status_code == 403
 
-    # With valid CSRF token it succeeds
     ok_logout = client.post("/api/auth/logout", headers={"X-CSRF-Token": csrf_token})
     assert ok_logout.status_code == 200
     assert client.get("/api/auth/me").status_code == 401
@@ -112,7 +105,6 @@ def test_change_password_and_inactive_account_blocked(client):
         u.is_active = False
         db.session.commit()
 
-    # Inactive user loses session access
     assert client.get("/api/auth/me").status_code == 401
     blocked = client.post("/api/auth/login", json={"username": "teacher1", "password": "NewPass@2026"})
     assert blocked.status_code == 403

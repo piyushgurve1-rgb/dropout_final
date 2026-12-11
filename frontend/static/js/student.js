@@ -23,7 +23,6 @@
     document.getElementById("sKpiBacklogs").textContent = a.active_backlogs ?? "-";
     document.getElementById("sKpiCleared").textContent = `Backlogs cleared: ${a.backlogs_cleared ?? 0}`;
 
-    // Performance outlook (clean student-friendly SGPA display)
     const outlook = data.performance_outlook || {};
     document.getElementById("sOutlookBox").innerHTML = `
       <div><strong>Estimated SGPA:</strong> ${outlook.sgpa_prediction_available ? outlook.estimated_sgpa : "Unavailable"}</div>
@@ -35,7 +34,6 @@
     document.getElementById("sSuggestionsList").innerHTML = (data.improvement_suggestions || [])
       .map((s) => `<li>${escapeHtml(s)}</li>`).join("");
 
-    // Profile & Mentors
     document.getElementById("sProfileDetails").innerHTML = `
       <div><strong>Student ID:</strong> ${escapeHtml(p.student_id)}</div>
       <div><strong>Full Name:</strong> ${escapeHtml(p.full_name)}</div>
@@ -53,7 +51,6 @@
         <div style="font-size:0.84rem;">${escapeHtml(m.email)}</div>
       </div>`).join("") || '<p style="color:var(--slate-500);">No mentor assigned yet.</p>';
 
-    // Notices
     document.getElementById("sNoticesList").innerHTML = (data.notices || []).map((n) => `
       <div style="padding:0.85rem; border:1px solid var(--slate-200); border-radius:8px; background:${n.is_read ? "var(--white)" : "var(--blue-50)"};">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
@@ -64,7 +61,6 @@
         ${n.is_read ? '<span style="font-size:0.78rem; color:var(--slate-500);">Read</span>' : `<button class="btn btn-secondary btn-sm" data-read-notice="${n.id}">Mark as Read</button>`}
       </div>`).join("") || '<p style="color:var(--slate-500);">No academic notices at this time.</p>';
 
-    // Chart
     if (typeof Chart !== "undefined") {
       const hist = data.academic_history || [];
       const ctx = document.getElementById("studentProgressChart").getContext("2d");

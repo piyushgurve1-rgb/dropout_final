@@ -77,8 +77,6 @@ DROPOUT_CATEGORICAL_FEATURES = [
 
 DROPOUT_ALL_FEATURES = DROPOUT_NUMERIC_FEATURES + DROPOUT_CATEGORICAL_FEATURES
 
-# Performance regression features: pre-result / continuous-assessment indicators only
-# Excludes current_sem_sgpa (target), current_cgpa, active_backlogs, failed_subjects_last_sem, and dropout outcomes.
 PERFORMANCE_NUMERIC_FEATURES = [
     "attendance_pct",
     "previous_sem_sgpa",
@@ -147,7 +145,6 @@ def train_dropout_models(df: pd.DataFrame) -> dict[str, Any]:
     X = df[DROPOUT_ALL_FEATURES].copy()
     y = df["dropout_within_12_months"].astype(int).to_numpy()
 
-    # Stratified 60% train, 20% validation, 20% untouched test
     X_train_val, X_test, y_train_val, y_test = train_test_split(
         X, y, test_size=0.20, stratify=y, random_state=RANDOM_STATE
     )
@@ -231,7 +228,6 @@ def train_dropout_models(df: pd.DataFrame) -> dict[str, Any]:
 
         fit_kwargs: dict[str, Any] = {}
         if needs_sample_weight:
-            # Sample weights computed strictly on training split only
             fit_kwargs["classifier__sample_weight"] = compute_sample_weight("balanced", y_train)
 
         search.fit(X_train, y_train, **fit_kwargs)
@@ -259,7 +255,6 @@ def train_dropout_models(df: pd.DataFrame) -> dict[str, Any]:
         )
         fitted_models[name] = (best_pipe, val_tuned)
 
-    # Select best model by validation PR-AUC + F1 balance (never accuracy alone, never test set)
     comparison_results.sort(
         key=lambda r: (r["val_pr_auc"], r["val_f1_at_selected_threshold"], r["val_recall_at_selected_threshold"]),
         reverse=True,
@@ -269,11 +264,9 @@ def train_dropout_models(df: pd.DataFrame) -> dict[str, Any]:
     best_pipeline, best_val_metrics = fitted_models[best_name]
     selected_threshold = float(best_val_metrics["threshold"])
 
-    # Final untouched test set evaluation
     test_prob = best_pipeline.predict_proba(X_test)[:, 1]
     test_metrics = compute_classification_metrics(y_test, test_prob, threshold=selected_threshold)
 
-    # Fairness / programme-level error review on test set
     test_eval_df = X_test.copy()
     test_eval_df["y_true"] = y_test
     test_eval_df["y_prob"] = test_prob
@@ -293,7 +286,6 @@ def train_dropout_models(df: pd.DataFrame) -> dict[str, Any]:
     cleaned_names = [n.replace("num__", "").replace("cat__", "") for n in transformed_names]
     top_features = _extract_feature_importance(best_pipeline, cleaned_names)
 
-    # Baseline medians and ranges for explanation context & validation
     feature_baselines = {
         col: {
             "median": round(float(X_train[col].median()), 4),
@@ -421,7 +413,6 @@ def run_training_pipeline(
     reports_dir.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_excel(dataset_path, sheet_name="Student_Data")
-    # Clean verification: ensure no duplicates and exact schema
     df = df.drop_duplicates(subset=["student_id"]).reset_index(drop=True)
 
     dropout_res = train_dropout_models(df)
@@ -493,7 +484,6 @@ def run_training_pipeline(
     }
     perf_metadata_path.write_text(json.dumps(perf_metadata, indent=2), encoding="utf-8")
 
-    # Write human-readable evaluation report
     cm = dropout_res["test_metrics"]["confusion_matrix"]
     report_lines = [
         "======================================================================",

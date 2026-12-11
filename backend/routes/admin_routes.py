@@ -1,4 +1,3 @@
-"""Admin REST APIs and dashboard page route."""
 from __future__ import annotations
 
 from flask import Blueprint, Response, jsonify, render_template, request

@@ -1,4 +1,3 @@
-"""Business logic for Admin dashboard statistics, CRUD, analytics, and exports."""
 from __future__ import annotations
 
 import csv
@@ -85,7 +84,6 @@ def _record_prediction_for_student(student: Student, rec: AcademicRecord, actor_
             )
         )
     except Exception:
-        # Never break CRUD if optional prediction artifacts are absent in minimal test environments
         pass
 
 
@@ -295,7 +293,6 @@ def update_student_record(student: Student, payload: dict[str, Any], actor_user_
         if student.user:
             student.user.is_active = student.is_active
 
-    # If academic metrics are provided, append a new AcademicRecord snapshot
     academic_keys_present = any(k in payload for k in ("attendance_pct", "current_sem_sgpa", "current_cgpa"))
     if academic_keys_present:
         academic = validate_academic_payload(payload)

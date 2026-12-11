@@ -1,4 +1,3 @@
-"""Integration tests for templates, static assets, redirects, error pages, and form separation."""
 import re
 import pytest
 
@@ -28,7 +27,6 @@ def test_static_assets_and_role_redirects(client):
         res = client.get(asset)
         assert res.status_code == 200, f"Static asset {asset} failed to serve"
 
-    # Unauthenticated / redirects to /login
     root_res = client.get("/", follow_redirects=False)
     assert root_res.status_code == 302
     assert "/login" in root_res.location
@@ -36,7 +34,6 @@ def test_static_assets_and_role_redirects(client):
     login_html = client.get("/login").data.decode("utf-8")
     assert 'id="themeToggleBtn"' in login_html
 
-    # Unknown route renders friendly 404 HTML, /api unknown returns JSON 404
     assert client.get("/nonexistent-page").status_code == 404
     api_404 = client.get("/api/nonexistent-endpoint")
     assert api_404.status_code == 404
@@ -47,7 +44,6 @@ def test_prediction_form_contains_only_model_features(client):
     client.post("/api/auth/login", json={"username": "admin", "password": "Admin@123"})
     html = client.get("/admin").data.decode("utf-8")
 
-    # Extract only the #mlPredictForm block
     match = re.search(r'<form id="mlPredictForm">(.*?)</form>', html, re.DOTALL)
     assert match is not None
     ml_form_html = match.group(1)

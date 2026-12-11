@@ -1,4 +1,3 @@
-"""Tests for Admin REST APIs, dashboard, validation, CSV export, and RBAC."""
 import pytest
 
 from backend import create_app
@@ -69,13 +68,11 @@ def test_admin_dashboard_and_crud_workflows(client):
     csrf = _login_as(client, "admin", "Admin@123")
     headers = {"X-CSRF-Token": csrf}
 
-    # Dashboard HTML + Stats JSON
     assert client.get("/admin").status_code == 200
     stats = client.get("/api/admin/dashboard").get_json()
     assert stats["summary"]["total_students"] == 6
     assert stats["performance_analytics"]["pass_fail_prediction_available"] is False
 
-    # Create student + duplicate check + validation check
     bad_payload = _valid_student_payload()
     bad_payload["attendance_pct"] = 150.0
     assert client.post("/api/admin/students", json=bad_payload, headers=headers).status_code == 400
@@ -89,12 +86,10 @@ def test_admin_dashboard_and_crud_workflows(client):
     dup_st = client.post("/api/admin/students", json=_valid_student_payload(email="other@college.edu"), headers=headers)
     assert dup_st.status_code == 400
 
-    # Newly added student appears at top of /api/admin/users and can be searched
     users_res = client.get("/api/admin/users?q=ind2025999&role=student").get_json()
     assert len(users_res["users"]) == 1
     assert users_res["users"][0]["username"] == "ind2025999"
 
-    # Create teacher + assign new student + delete assignment
     create_t = client.post(
         "/api/admin/teachers",
         json={
@@ -117,7 +112,6 @@ def test_admin_dashboard_and_crud_workflows(client):
     )
     assert assign_res.status_code == 201
 
-    # Add programme
     prog_res = client.post(
         "/api/admin/programmes",
         json={"programme_name": "B.Tech", "specialization": "Robotics", "duration_years": 4},
@@ -125,17 +119,14 @@ def test_admin_dashboard_and_crud_workflows(client):
     )
     assert prog_res.status_code == 201
 
-    # Export CSV report
     csv_res = client.get("/api/admin/reports/export")
     assert csv_res.status_code == 200
     assert b"IND2025999" in csv_res.data
     assert b"Risk Category" in csv_res.data
 
-    # Delete student
     del_res = client.delete(f"/api/admin/students/{new_st['id']}", headers=headers)
     assert del_res.status_code == 200
 
-    # Admin can update own full name and email
     assert client.patch("/api/admin/profile", json={"full_name": ""}, headers=headers).status_code == 400
     prof_res = client.patch(
         "/api/admin/profile",

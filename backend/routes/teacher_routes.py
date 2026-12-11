@@ -1,4 +1,3 @@
-"""Teacher REST APIs and dashboard page route with strict student-scope enforcement."""
 from __future__ import annotations
 
 from flask import Blueprint, jsonify, render_template, request

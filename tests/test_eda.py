@@ -1,4 +1,3 @@
-"""Tests for dataset inspection and EDA outputs (Milestone 2)."""
 from __future__ import annotations
 
 from pathlib import Path

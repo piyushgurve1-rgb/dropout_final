@@ -423,7 +423,6 @@
       }
     });
 
-    // Delegated table click handlers
     document.body.addEventListener("click", async (e) => {
       const target = e.target;
       if (target.dataset.editStudent) {

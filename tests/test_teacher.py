@@ -1,4 +1,3 @@
-"""Tests for Teacher APIs, assigned-student scope enforcement, academic updates, and interventions."""
 import pytest
 
 from backend import create_app
@@ -23,14 +22,12 @@ def _login(client, username: str, password: str) -> str:
 
 
 def test_teacher_scope_enforcement_and_student_block(client):
-    # Student blocked from teacher endpoints
     _login(client, "student1", "Student@123")
     assert client.get("/teacher").status_code == 403
     assert client.get("/api/teacher/dashboard").status_code == 403
     csrf_s = client.get("/api/auth/csrf").get_json()["csrf_token"]
     client.post("/api/auth/logout", headers={"X-CSRF-Token": csrf_s})
 
-    # Teacher1 logs in
     csrf_t = _login(client, "teacher1", "Teacher@123")
     headers = {"X-CSRF-Token": csrf_t}
 
@@ -44,7 +41,6 @@ def test_teacher_scope_enforcement_and_student_block(client):
     assigned_ids = {s["id"] for s in list_res["students"]}
     assert len(assigned_ids) >= 1
 
-    # Find a student assigned to teacher2 (not teacher1)
     with client.application.app_context():
         t1 = Teacher.query.filter_by(employee_id="EMP1001").first()
         t2 = Teacher.query.filter_by(employee_id="EMP1002").first()
@@ -55,13 +51,11 @@ def test_teacher_scope_enforcement_and_student_block(client):
             ),
         ).first()
         if other_assign is None:
-            # Ensure one unassigned student exists in test DB
             extra_st = Student.query.filter(~Student.id.in_(list(assigned_ids))).first()
             unassigned_id = extra_st.id
         else:
             unassigned_id = other_assign.student_db_id
 
-    # Accessing unassigned student must fail with 403
     assert client.get(f"/api/teacher/students/{unassigned_id}").status_code == 403
     assert (
         client.post(
@@ -81,7 +75,6 @@ def test_teacher_update_academic_and_interventions(client):
     target_st = students[0]
     sid = target_st["id"]
 
-    # Update academic metrics & verify prediction updates and history grows
     updated_payload = {
         "semester": 3,
         "attendance_pct": 88.5,
@@ -112,7 +105,6 @@ def test_teacher_update_academic_and_interventions(client):
     assert len(detail["prediction_history"]) == 2
     assert detail["latest_prediction"]["risk_category"] in ("Low Risk", "Moderate Risk", "High Risk")
 
-    # Record intervention note + student-safe feedback
     note_res = client.post(
         f"/api/teacher/students/{sid}/interventions",
         json={
@@ -134,7 +126,6 @@ def test_teacher_update_academic_and_interventions(client):
     assert patch_res.status_code == 200
     assert patch_res.get_json()["intervention"]["status"] == "Resolved"
 
-    # Direct feedback notice endpoint sends message to assigned student's portal
     direct_res = client.post(
         f"/api/teacher/students/{sid}/notices",
         json={"title": "Scholarship Form Reminder", "message": "Please submit your scholarship form."},

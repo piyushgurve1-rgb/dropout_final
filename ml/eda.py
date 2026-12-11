@@ -84,7 +84,6 @@ def run_eda(
         "dropout_rate_pct": round(float(df[TARGET_COLUMN].mean() * 100), 2),
     }
 
-    # Verify outcome_status 1-to-1 correspondence with target
     outcome_matches_target = bool(
         ((df["outcome_status"] == "Dropped Out") == (df[TARGET_COLUMN] == 1)).all()
     )
@@ -99,12 +98,10 @@ def run_eda(
         for col, val in df[num_features + [TARGET_COLUMN]].corr()[TARGET_COLUMN].drop(TARGET_COLUMN).sort_values().items()
     }
 
-    # Check if any legitimate pass/fail target exists in the dataset
     has_pass_fail_target = any(
         col in df.columns for col in ["pass_fail", "final_result", "semester_result", "passed"]
     )
 
-    # Generate multi-panel EDA report figure
     sns.set_theme(style="whitegrid", palette="deep")
     fig, axes = plt.subplots(3, 2, figsize=(15, 16))
     fig.suptitle(
@@ -115,7 +112,6 @@ def run_eda(
         y=0.98,
     )
 
-    # 1. Target distribution
     ax = axes[0, 0]
     counts = df[TARGET_COLUMN].value_counts().sort_index()
     bars = ax.bar(["Continued (0)", "Dropped Out (1)"], [counts.get(0, 0), counts.get(1, 0)], color=["#1e40af", "#dc2626"])
@@ -125,7 +121,6 @@ def run_eda(
         h = b.get_height()
         ax.annotate(f"{int(h)} ({h/len(df)*100:.1f}%)", (b.get_x() + b.get_width() / 2, h), ha="center", va="bottom", fontsize=10)
 
-    # 2. Dropout rate by Programme
     ax = axes[0, 1]
     prog_rates = df.groupby("programme")[TARGET_COLUMN].mean().sort_values(ascending=False) * 100
     sns.barplot(x=prog_rates.values, y=prog_rates.index, ax=ax, color="#2563eb")
@@ -133,20 +128,17 @@ def run_eda(
     ax.set_xlabel("Dropout Rate (%)")
     ax.set_ylabel("Programme")
 
-    # 3. Attendance distribution by outcome
     ax = axes[1, 0]
     sns.kdeplot(data=df, x="attendance_pct", hue="outcome_status", fill=True, common_norm=False, ax=ax, palette={"Continued": "#1e40af", "Dropped Out": "#dc2626"})
     ax.set_title("Attendance % Distribution by Outcome")
     ax.set_xlabel("Attendance (%)")
 
-    # 4. Current Semester SGPA vs Outcome
     ax = axes[1, 1]
     sns.boxplot(data=df, x="outcome_status", y="current_sem_sgpa", hue="outcome_status", legend=False, ax=ax, palette={"Continued": "#3b82f6", "Dropped Out": "#ef4444"})
     ax.set_title("Current Semester SGPA by Outcome")
     ax.set_xlabel("Outcome Status")
     ax.set_ylabel("Current Semester SGPA (0-10)")
 
-    # 5. Active Backlogs vs Dropout Rate
     ax = axes[2, 0]
     backlog_rates = df.groupby("active_backlogs")[TARGET_COLUMN].agg(["count", "mean"])
     backlog_rates["pct"] = backlog_rates["mean"] * 100
@@ -155,7 +147,6 @@ def run_eda(
     ax.set_xlabel("Active Backlogs")
     ax.set_ylabel("Dropout Rate (%)")
 
-    # 6. Top numerical correlations with target
     ax = axes[2, 1]
     corr_series = pd.Series(correlations).sort_values()
     colors = ["#dc2626" if v > 0 else "#1e40af" for v in corr_series.values]

@@ -1,4 +1,3 @@
-"""Authentication, RBAC decorators, and CSRF protection utilities."""
 from __future__ import annotations
 
 import hmac
@@ -18,7 +17,7 @@ ROLE_HOME_MAP: dict[str, str] = {
 
 
 def get_csrf_token() -> str:
-    """Return existing session CSRF token or generate a fresh one."""
+    
     token = session.get("csrf_token")
     if not token:
         token = secrets.token_urlsafe(32)
@@ -27,7 +26,7 @@ def get_csrf_token() -> str:
 
 
 def rotate_csrf_token() -> str:
-    """Generate a fresh CSRF token after authentication state change."""
+    
     token = secrets.token_urlsafe(32)
     session["csrf_token"] = token
     return token
@@ -47,14 +46,12 @@ def _extract_submitted_csrf_token() -> str | None:
 
 
 def enforce_csrf() -> tuple[dict, int] | None:
-    """Validate CSRF token on mutating requests."""
+    
     if not current_app.config.get("WTF_CSRF_ENABLED", True):
         return None
     if request.method in ("GET", "HEAD", "OPTIONS", "TRACE"):
         return None
 
-    # Allow fresh unauthenticated JSON/API login when no session CSRF cookie exists yet,
-    # while validating CSRF if a session token was already issued (e.g. from /login or /api/auth/csrf).
     session_token = session.get("csrf_token")
     if request.path == "/api/auth/login" and not session.get("user_id") and not session_token:
         return None
@@ -66,7 +63,7 @@ def enforce_csrf() -> tuple[dict, int] | None:
 
 
 def get_current_user() -> User | None:
-    """Resolve and cache the active authenticated User for the current request."""
+   
     if hasattr(g, "_current_user"):
         return g._current_user
 
@@ -90,8 +87,7 @@ def _is_api_request() -> bool:
 
 
 def login_required(view: Callable) -> Callable:
-    """Ensure request has an authenticated active user."""
-
+   
     @wraps(view)
     def wrapped(*args, **kwargs):
         user = get_current_user()
@@ -105,8 +101,7 @@ def login_required(view: Callable) -> Callable:
 
 
 def role_required(*allowed_roles: str) -> Callable:
-    """Restrict access strictly to specified user roles."""
-
+   
     def decorator(view: Callable) -> Callable:
         @wraps(view)
         def wrapped(*args, **kwargs):

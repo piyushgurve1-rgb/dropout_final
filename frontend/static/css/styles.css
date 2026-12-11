@@ -1,4 +1,4 @@
-/* Academic Monitoring & Dropout Risk Analysis System — Modern Light & Dark Theme */
+
 :root {
   --navy-900: #0f213d;
   --navy-800: #1e40af;
@@ -84,7 +84,7 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Login Layout */
+
 .auth-page {
   min-height: 100vh;
   display: grid;
@@ -203,7 +203,7 @@ body {
   margin-bottom: 1.5rem;
 }
 
-/* App Shell */
+
 .app-shell {
   display: flex;
   min-height: 100vh;
@@ -344,7 +344,7 @@ body {
   margin: 0 auto;
 }
 
-/* KPI Cards & Content Cards */
+
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -421,7 +421,7 @@ body {
   color: var(--navy-900);
 }
 
-/* Forms */
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -462,7 +462,7 @@ body {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
 }
 
-/* Stylish Buttons */
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -557,7 +557,7 @@ body {
   box-shadow: var(--shadow-md);
 }
 
-/* Badges */
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -592,7 +592,7 @@ body {
   border-color: var(--slate-300);
 }
 
-/* Tables */
+
 .table-wrap {
   overflow-x: auto;
   border-radius: 10px;
@@ -625,7 +625,7 @@ tr:hover td {
   background: var(--slate-50);
 }
 
-/* Alerts & Helpers */
+
 .alert {
   padding: 0.8rem 1rem;
   border-radius: 10px;
@@ -696,7 +696,7 @@ tr:hover td {
   border-radius: 5px;
 }
 
-/* Modal */
+
 .modal-backdrop {
   position: fixed;
   inset: 0;

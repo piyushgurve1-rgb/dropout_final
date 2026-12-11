@@ -1,4 +1,3 @@
-"""Shared server-side validation for student registration and academic records."""
 from __future__ import annotations
 
 import re
@@ -15,7 +14,6 @@ CATEGORICAL_OPTIONS: dict[str, tuple[str, ...]] = {
 }
 
 NUMERIC_BOUNDS: dict[str, tuple[float, float, bool]] = {
-    # field: (min, max, is_int)
     "admission_year": (2015, 2035, True),
     "current_semester": (1, 12, True),
     "attendance_pct": (0.0, 100.0, False),

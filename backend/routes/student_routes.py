@@ -1,4 +1,3 @@
-"""Student REST APIs and dashboard page route (zero dropout risk exposure)."""
 from __future__ import annotations
 
 from flask import Blueprint, jsonify, render_template

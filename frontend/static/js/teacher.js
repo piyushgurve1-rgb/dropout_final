@@ -89,7 +89,6 @@
       document.getElementById("detailSuggestionsList").innerHTML = "";
     }
 
-    // Populate academic update form
     const rec = st.academic || {};
     const form = document.getElementById("teacherAcademicForm");
     Object.entries(rec).forEach(([k, v]) => {
@@ -97,7 +96,6 @@
       if (el && v !== null && v !== undefined) el.value = v;
     });
 
-    // Render interventions
     const intList = document.getElementById("interventionsList");
     intList.innerHTML = (st.intervention_notes || []).map((n) => `
       <div style="border:1px solid var(--slate-200); border-radius:8px; padding:0.75rem; background:var(--slate-50);">
@@ -113,7 +111,6 @@
         ${n.action_plan ? `<p style="font-size:0.8rem; color:var(--slate-500);">Action: ${escapeHtml(n.action_plan)}</p>` : ""}
       </div>`).join("") || '<p style="font-size:0.85rem; color:var(--slate-500);">No intervention notes recorded yet.</p>';
 
-    // Render improvement trend chart
     if (typeof Chart !== "undefined") {
       const ctx = document.getElementById("studentTrendChart").getContext("2d");
       if (trendChart) trendChart.destroy();

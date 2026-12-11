@@ -1,4 +1,3 @@
-"""Tests for ML prediction REST APIs, validation, teacher scoping, and student restriction."""
 import pytest
 
 from backend import create_app
@@ -69,12 +68,10 @@ def test_ml_predict_metadata_health_and_validation(client):
     assert meta.status_code == 200
     assert len(meta.get_json()["dropout_model"]["features"]) == 19
 
-    # Missing required feature -> 400
     bad = _sample_features()
     del bad["attendance_pct"]
     assert client.post("/api/ml/predict-dropout", json=bad, headers=headers).status_code == 400
 
-    # Valid dropout + performance prediction
     drop_res = client.post("/api/ml/predict-dropout", json=_sample_features(), headers=headers)
     assert drop_res.status_code == 200
     drop_body = drop_res.get_json()

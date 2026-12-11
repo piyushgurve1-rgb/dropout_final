@@ -1,4 +1,3 @@
-"""Backend package initialization and Flask application factory."""
 from __future__ import annotations
 
 import logging
@@ -21,7 +20,6 @@ from config import Config
 
 @event.listens_for(Engine, "connect")
 def _set_sqlite_pragma(dbapi_connection, connection_record) -> None:
-    """Enable SQLite foreign key constraint enforcement."""
     module_name = type(dbapi_connection).__module__
     if "sqlite3" in module_name:
         cursor = dbapi_connection.cursor()
@@ -30,7 +28,6 @@ def _set_sqlite_pragma(dbapi_connection, connection_record) -> None:
 
 
 def create_app(config_class: type[Config] = Config) -> Flask:
-    """Create and configure the Flask application instance."""
     app = Flask(
         __name__,
         template_folder="../frontend/templates",

@@ -1,4 +1,3 @@
-"""SQLAlchemy ORM database models for Student Performance and Dropout Risk System."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -22,7 +21,7 @@ class User(db.Model):
     username = db.Column(db.String(80), unique=True, nullable=False, index=True)
     email = db.Column(db.String(150), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(256), nullable=False)
-    role = db.Column(db.String(20), nullable=False, index=True)  # admin | teacher | student
+    role = db.Column(db.String(20), nullable=False, index=True)
     full_name = db.Column(db.String(150), nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)

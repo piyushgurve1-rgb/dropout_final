@@ -1,4 +1,3 @@
-"""Full cross-role end-to-end workflow test (Admin -> Teacher -> ML -> Student)."""
 import json
 import pytest
 
@@ -28,11 +27,9 @@ def _logout(client, csrf_token: str) -> None:
 
 
 def test_complete_end_to_end_system_workflow(client):
-    # 1. Admin login
     admin_csrf = _login(client, "admin", "Admin@123")
     admin_headers = {"X-CSRF-Token": admin_csrf}
 
-    # 2. Admin creates teacher
     t_res = client.post(
         "/api/admin/teachers",
         json={
@@ -48,7 +45,6 @@ def test_complete_end_to_end_system_workflow(client):
     assert t_res.status_code == 201
     teacher_id = t_res.get_json()["teacher"]["id"]
 
-    # 3. Admin creates student (initial at-risk profile)
     s_res = client.post(
         "/api/admin/students",
         json={
@@ -86,7 +82,6 @@ def test_complete_end_to_end_system_workflow(client):
     student_db_id = s_res.get_json()["student"]["id"]
     initial_prob = s_res.get_json()["student"]["latest_prediction"]["dropout_probability"]
 
-    # 4. Admin assigns student to new teacher
     a_res = client.post(
         "/api/admin/assignments",
         json={"teacher_id": teacher_id, "student_db_id": student_db_id},
@@ -95,7 +90,6 @@ def test_complete_end_to_end_system_workflow(client):
     assert a_res.status_code == 201
     _logout(client, admin_csrf)
 
-    # 5. Teacher logs in
     t_csrf = _login(client, "e2e_teacher", "Teacher@123")
     t_headers = {"X-CSRF-Token": t_csrf}
 
@@ -103,7 +97,6 @@ def test_complete_end_to_end_system_workflow(client):
     assert len(assigned) == 1
     assert assigned[0]["student_id"] == "E2E202501"
 
-    # 6. Teacher updates student academic progress
     upd_res = client.put(
         f"/api/teacher/students/{student_db_id}/academic",
         json={
@@ -131,7 +124,6 @@ def test_complete_end_to_end_system_workflow(client):
     )
     assert upd_res.status_code == 200
 
-    # 7. Teacher generates ML dropout prediction via ML API
     pred_res = client.post(
         "/api/ml/predict-dropout",
         json={"student_db_id": student_db_id},
@@ -141,7 +133,6 @@ def test_complete_end_to_end_system_workflow(client):
     pred_data = pred_res.get_json()
     assert pred_data["dropout_probability"] < initial_prob
 
-    # 8. Teacher views risk analysis & adds intervention + student-safe feedback
     detail_res = client.get(f"/api/teacher/students/{student_db_id}").get_json()["student"]
     assert len(detail_res["academic_history"]) == 2
     assert len(detail_res["prediction_history"]) >= 2
@@ -158,11 +149,9 @@ def test_complete_end_to_end_system_workflow(client):
     assert note_res.status_code == 201
     _logout(client, t_csrf)
 
-    # 9. Student logs in
     s_csrf = _login(client, "e2e202501", "Student@123")
     s_headers = {"X-CSRF-Token": s_csrf}
 
-    # 10. Student views progress & notices
     dash = client.get("/api/student/dashboard")
     assert dash.status_code == 200
     dash_json = dash.get_json()
@@ -172,7 +161,6 @@ def test_complete_end_to_end_system_workflow(client):
     assert any("Excellent progress" in n["message"] for n in dash_json["notices"])
     assert dash_json["performance_outlook"]["pass_fail_prediction_available"] is False
 
-    # 11. Verify student CANNOT access dropout prediction or risk info anywhere
     serialized = json.dumps(dash_json).lower()
     for term in ("dropout_probability", "risk_category", "contributing_factors", "high risk", "low risk"):
         assert term not in serialized

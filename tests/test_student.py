@@ -1,4 +1,3 @@
-"""Tests for Student portal endpoints and strict exclusion of dropout risk exposure."""
 import json
 import pytest
 
@@ -57,14 +56,12 @@ def test_student_dashboard_and_strict_no_dropout_leakage(client):
         for bad in forbidden_substrings:
             assert bad not in raw, f"Forbidden dropout risk field '{bad}' leaked in {ep}"
 
-    # Verify student sees academic metrics, SGPA outlook, and notices
     dash = client.get("/api/student/dashboard").get_json()
     assert dash["profile"]["student_id"]
     assert dash["latest_academic"]["attendance_pct"] is not None
     assert dash["performance_outlook"]["pass_fail_prediction_available"] is False
     assert len(dash["notices"]) >= 1
 
-    # Mark first notice read
     notice_id = dash["notices"][0]["id"]
     read_res = client.post(
         f"/api/student/notices/{notice_id}/read",
