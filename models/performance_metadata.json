@@ -1,0 +1,72 @@
+{
+  "model_type": "sgpa_estimation_regressor",
+  "selected_model": "Ridge",
+  "trained_at_utc": "2026-12-06T14:30:37.686643+00:00",
+  "target_column": "current_sem_sgpa",
+  "features": [
+    "attendance_pct",
+    "previous_sem_sgpa",
+    "internal_marks_pct",
+    "assignment_completion_pct",
+    "study_hours_per_week",
+    "lms_login_days_per_month",
+    "library_visits_per_month",
+    "mentor_meetings_last_sem",
+    "commute_distance_km",
+    "programme",
+    "specialization",
+    "fee_payment_status",
+    "scholarship_status",
+    "hostel_status",
+    "internet_access"
+  ],
+  "numeric_features": [
+    "attendance_pct",
+    "previous_sem_sgpa",
+    "internal_marks_pct",
+    "assignment_completion_pct",
+    "study_hours_per_week",
+    "lms_login_days_per_month",
+    "library_visits_per_month",
+    "mentor_meetings_last_sem",
+    "commute_distance_km"
+  ],
+  "categorical_features": [
+    "programme",
+    "specialization",
+    "fee_payment_status",
+    "scholarship_status",
+    "hostel_status",
+    "internet_access"
+  ],
+  "validation_metrics": {
+    "mae": 0.4072,
+    "rmse": 0.5125,
+    "r2": 0.853
+  },
+  "test_metrics": {
+    "mae": 0.4007,
+    "rmse": 0.5067,
+    "r2": 0.8578
+  },
+  "comparison": [
+    {
+      "model_name": "Ridge",
+      "val_metrics": {
+        "mae": 0.4072,
+        "rmse": 0.5125,
+        "r2": 0.853
+      }
+    },
+    {
+      "model_name": "RandomForestRegressor",
+      "val_metrics": {
+        "mae": 0.4279,
+        "rmse": 0.5358,
+        "r2": 0.8393
+      }
+    }
+  ],
+  "pass_fail_prediction_available": false,
+  "limitations": "Estimated from same-semester synthetic continuous-assessment indicators (excluding current_cgpa and backlogs). Does not predict future-semester grades or verified pass/fail outcomes."
+}

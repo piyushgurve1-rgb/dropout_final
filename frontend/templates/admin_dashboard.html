@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>Admin Dashboard — Student Performance &amp; Dropout Risk System</title>
+  <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v='2') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">Academic Monitor</div>
+        <span class="sidebar-role">Administrator</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="overview">Overview &amp; Analytics</button>
+        <button class="nav-item" data-tab="students">Students Registry</button>
+        <button class="nav-item" data-tab="teachers">Teachers &amp; Mentors</button>
+        <button class="nav-item" data-tab="assignments">Mentor Assignments</button>
+        <button class="nav-item" data-tab="programmes">Programmes &amp; Branches</button>
+        <button class="nav-item" data-tab="prediction">ML Risk Simulator</button>
+        <button class="nav-item" data-tab="users">Users &amp; Account Status</button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <h1 style="font-size: 1.15rem; color: var(--navy-900);">College Administration Portal</h1>
+        </div>
+        <div class="topbar-right">
+          <button id="themeToggleBtn" type="button" class="theme-toggle-btn">&#9790; Dark Mode</button>
+          <span class="user-chip">{{ current_user.full_name if current_user else 'Admin' }}</span>
+          <a href="/api/admin/reports/export" class="btn btn-primary btn-sm">Export CSV Report</a>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <div id="adminAlert" class="hidden" role="alert"></div>
+
+
+        <section id="tab-overview" class="tab-panel">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Active Students</div>
+              <div class="kpi-value" id="kpiStudents">-</div>
+              <div class="kpi-sub" id="kpiProgrammes">- Programmes</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">High Dropout Risk</div>
+              <div class="kpi-value" id="kpiHighRisk" style="color: var(--risk-high-text);">-</div>
+              <div class="kpi-sub">Probability &gt; {{ (risk_high_threshold * 100)|int }}%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Moderate / Low Risk</div>
+              <div class="kpi-value" id="kpiModLowRisk">-</div>
+              <div class="kpi-sub" id="kpiModLowSub">Mod / Low breakdown</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg Attendance / CGPA</div>
+              <div class="kpi-value" id="kpiAttCgpa">-</div>
+              <div class="kpi-sub" id="kpiBacklogs">- active backlogs</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dropout Risk Distribution</h2>
+              </div>
+              <div class="chart-box"><canvas id="riskChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Programme-Wise Risk &amp; Mean SGPA</h2>
+              </div>
+              <div class="chart-box"><canvas id="programmeChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Academic Performance Analytics</h2>
+              </div>
+              <ul style="padding-left: 1.2rem; font-size: 0.9rem; color: var(--slate-700); display: grid; gap: 0.4rem;">
+                <li>Students with active backlogs: <strong id="perfBacklogCount">-</strong></li>
+                <li>Students below 75% attendance: <strong id="perfLowAttCount">-</strong></li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Publish Academic Notice (Student Safe)</h2>
+              </div>
+              <form id="noticeForm">
+                <div class="form-group">
+                  <label for="noticeStudentSelect">Recipient</label>
+                  <select id="noticeStudentSelect">
+                    <option value="">All Students (College-wide)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="noticeTitle">Notice Title</label>
+                  <input id="noticeTitle" required placeholder="e.g. Remedial Tutorial Schedule" />
+                </div>
+                <div class="form-group">
+                  <label for="noticeMessage">Academic Message (Visible to Students)</label>
+                  <textarea id="noticeMessage" rows="2" required placeholder="Enter academic or attendance guidance..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Publish College Notice</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+
+        <section id="tab-students" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Student Records</h2>
+              <button id="openAddStudentBtn" class="btn btn-primary btn-sm">+ Register Student</button>
+            </div>
+            <div class="toolbar">
+              <input id="studentSearchInput" type="search" placeholder="Search ID, name, email..." style="min-width: 230px;" />
+              <select id="studentProgFilter"><option value="">All Programmes</option></select>
+              <select id="studentRiskFilter">
+                <option value="">All Risk Levels</option>
+                <option value="High Risk">High Risk</option>
+                <option value="Moderate Risk">Moderate Risk</option>
+                <option value="Low Risk">Low Risk</option>
+              </select>
+              <button id="refreshStudentsBtn" class="btn btn-secondary btn-sm">Apply Filters</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Programme / Spec</th>
+                    <th>Att %</th>
+                    <th>SGPA / CGPA</th>
+                    <th>Backlogs</th>
+                    <th>Risk Category</th>
+                    <th>Prob %</th>
+                    <th>Mentor</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                  <tr><td colspan="10">Loading student records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <section id="tab-teachers" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Faculty &amp; Mentors</h2>
+              <button id="openAddTeacherBtn" class="btn btn-primary btn-sm">+ Add Teacher</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Email / Username</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Assigned</th>
+                    <th>Scope</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="teachersTableBody">
+                  <tr><td colspan="9">Loading teachers...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <section id="tab-assignments" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Assign Student to Teacher Mentor</h2>
+            </div>
+            <form id="assignmentForm" class="form-grid" style="align-items: end;">
+              <div class="form-group">
+                <label for="assignTeacherSelect">Select Teacher</label>
+                <select id="assignTeacherSelect" required></select>
+              </div>
+              <div class="form-group">
+                <label for="assignStudentSelect">Select Student</label>
+                <select id="assignStudentSelect" required></select>
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary">Assign Mentor</button>
+              </div>
+            </form>
+            <div class="table-wrap" style="margin-top: 1rem;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Teacher</th>
+                    <th>Employee ID</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Programme</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="assignmentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <section id="tab-programmes" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Manage Programmes &amp; Specializations</h2>
+            </div>
+            <form id="programmeForm" class="form-grid" style="align-items: end;">
+              <div class="form-group">
+                <label for="progName">Programme</label>
+                <input id="progName" required placeholder="e.g. B.Tech" />
+              </div>
+              <div class="form-group">
+                <label for="progSpec">Specialization / Branch</label>
+                <input id="progSpec" required placeholder="e.g. Data Science" />
+              </div>
+              <div class="form-group">
+                <label for="progCode">Branch Code</label>
+                <input id="progCode" placeholder="e.g. BTECH-DS" />
+              </div>
+              <div class="form-group">
+                <label for="progDuration">Duration (Years)</label>
+                <input id="progDuration" type="number" min="1" max="6" value="4" required />
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary">Add Programme</button>
+              </div>
+            </form>
+            <div class="table-wrap" style="margin-top: 1rem;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Programme</th>
+                    <th>Specialization</th>
+                    <th>Code</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="programmesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <section id="tab-prediction" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">ML Dropout Risk &amp; SGPA Simulator (Model Features Only)</h2>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--slate-500); margin-bottom: 1rem;">
+              Contains strictly the 19 inputs used by the trained ML model (excludes registration metadata like name, email, and student ID).
+            </p>
+            <form id="mlPredictForm">
+              <div class="form-grid">
+                <div class="form-group"><label>Programme</label><select name="programme" id="mlProg" required></select></div>
+                <div class="form-group"><label>Specialization</label><select name="specialization" id="mlSpec" required></select></div>
+                <div class="form-group"><label>Attendance (%)</label><input name="attendance_pct" type="number" step="0.1" min="0" max="100" value="62" required /></div>
+                <div class="form-group"><label>Previous Sem SGPA</label><input name="previous_sem_sgpa" type="number" step="0.01" min="0" max="10" value="5.8" required /></div>
+                <div class="form-group"><label>Current Sem SGPA</label><input name="current_sem_sgpa" type="number" step="0.01" min="0" max="10" value="5.2" required /></div>
+                <div class="form-group"><label>Current CGPA</label><input name="current_cgpa" type="number" step="0.01" min="0" max="10" value="5.5" required /></div>
+                <div class="form-group"><label>Active Backlogs</label><input name="active_backlogs" type="number" min="0" max="30" value="2" required /></div>
+                <div class="form-group"><label>Failed Subjects Last Sem</label><input name="failed_subjects_last_sem" type="number" min="0" max="20" value="2" required /></div>
+                <div class="form-group"><label>Internal Marks (%)</label><input name="internal_marks_pct" type="number" step="0.1" min="0" max="100" value="48" required /></div>
+                <div class="form-group"><label>Assignment Completion (%)</label><input name="assignment_completion_pct" type="number" step="0.1" min="0" max="100" value="55" required /></div>
+                <div class="form-group"><label>Study Hours / Week</label><input name="study_hours_per_week" type="number" step="0.5" min="0" max="100" value="7" required /></div>
+                <div class="form-group"><label>LMS Login Days / Month</label><input name="lms_login_days_per_month" type="number" min="0" max="31" value="6" required /></div>
+                <div class="form-group"><label>Library Visits / Month</label><input name="library_visits_per_month" type="number" min="0" max="60" value="1" required /></div>
+                <div class="form-group"><label>Mentor Meetings Last Sem</label><input name="mentor_meetings_last_sem" type="number" min="0" max="30" value="0" required /></div>
+                <div class="form-group">
+                  <label>Fee Payment Status</label>
+                  <select name="fee_payment_status" required>
+                    <option value="Paid">Paid</option>
+                    <option value="Partially Paid">Partially Paid</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Scholarship Status</label>
+                  <select name="scholarship_status" required>
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Commute Distance (km)</label><input name="commute_distance_km" type="number" step="0.5" min="0" max="150" value="18" required /></div>
+                <div class="form-group">
+                  <label>Hostel Status</label>
+                  <select name="hostel_status" required>
+                    <option value="Day Scholar">Day Scholar</option>
+                    <option value="Hostel">Hostel</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Internet Access</label>
+                  <select name="internet_access" required>
+                    <option value="Reliable">Reliable</option>
+                    <option value="Limited">Limited</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Run Dropout &amp; SGPA Prediction</button>
+            </form>
+            <div id="mlPredictResult" class="hidden" style="margin-top: 1.25rem; padding: 1rem; border: 1px solid var(--slate-200); border-radius: 8px; background: var(--slate-50);"></div>
+          </div>
+        </section>
+
+
+        <section id="tab-users" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">User Accounts &amp; Status</h2></div>
+              <div class="toolbar">
+                <input id="userSearchInput" type="search" placeholder="Search username, name, email..." style="min-width: 210px;" />
+                <select id="userRoleFilter">
+                  <option value="">All Roles</option>
+                  <option value="admin">Admin</option>
+                  <option value="teacher">Teacher</option>
+                  <option value="student">Student</option>
+                </select>
+                <button id="refreshUsersBtn" type="button" class="btn btn-secondary btn-sm">Filter</button>
+              </div>
+              <div class="table-wrap" style="max-height: 460px; overflow-y: auto;">
+                <table>
+                  <thead>
+                    <tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody id="usersTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Update My Admin Profile</h2></div>
+                <div id="profileAlert" class="hidden"></div>
+                <form id="adminProfileForm">
+                  <div class="form-group">
+                    <label for="adminFullName">Admin Full Name *</label>
+                    <input id="adminFullName" required value="{{ current_user.full_name if current_user else '' }}" />
+                  </div>
+                  <div class="form-group">
+                    <label for="adminEmail">Admin Email *</label>
+                    <input id="adminEmail" type="email" required value="{{ current_user.email if current_user else '' }}" />
+                  </div>
+                  <button type="submit" class="btn btn-primary">Save Profile</button>
+                </form>
+              </div>
+              <div class="card">
+                <div class="card-header"><h2 class="card-title">Change My Password</h2></div>
+                <div id="passwordAlert" class="hidden"></div>
+                <form id="changePasswordForm">
+                  <div class="form-group"><label for="currentPassword">Current Password</label><input id="currentPassword" type="password" required /></div>
+                  <div class="form-group"><label for="newPassword">New Password (min 8 chars, letters + numbers)</label><input id="newPassword" type="password" required /></div>
+                  <button type="submit" class="btn btn-primary">Update Password</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+  <div id="studentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="studentModalTitle" class="card-title">Register New Student</h2>
+        <button type="button" id="closeStudentModalBtn" class="btn btn-secondary btn-sm">Close</button>
+      </div>
+      <div id="studentModalError" class="alert alert-error hidden"></div>
+      <form id="studentForm">
+        <input type="hidden" id="editStudentDbId" />
+        <h3 style="font-size: 0.92rem; color: var(--navy-800); margin: 0.5rem 0;">1. Personal &amp; Registration Information</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Student ID *</label><input name="student_id" required placeholder="e.g. SYN90001" /></div>
+          <div class="form-group"><label>Full Name *</label><input name="full_name" required /></div>
+          <div class="form-group"><label>Email *</label><input name="email" type="email" required /></div>
+          <div class="form-group"><label>Mobile Number *</label><input name="mobile_number" required placeholder="10-digit mobile" /></div>
+          <div class="form-group"><label>Programme *</label><select name="programme" id="stModalProg" required></select></div>
+          <div class="form-group"><label>Specialization *</label><select name="specialization" id="stModalSpec" required></select></div>
+          <div class="form-group"><label>Branch *</label><input name="branch" required placeholder="e.g. B.Tech - CSE" /></div>
+          <div class="form-group"><label>Admission Year *</label><input name="admission_year" type="number" min="2015" max="2035" value="2024" required /></div>
+          <div class="form-group"><label>Current Semester *</label><input name="current_semester" type="number" min="1" max="12" value="2" required /></div>
+          <div class="form-group"><label>Assign Mentor (Optional)</label><select name="teacher_id" id="stModalTeacher"><option value="">-- None --</option></select></div>
+        </div>
+
+        <h3 style="font-size: 0.92rem; color: var(--navy-800); margin: 0.85rem 0 0.5rem;">2. Academic Metrics</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Attendance (%) *</label><input name="attendance_pct" type="number" step="0.1" min="0" max="100" value="80" required /></div>
+          <div class="form-group"><label>Previous Sem SGPA *</label><input name="previous_sem_sgpa" type="number" step="0.01" min="0" max="10" value="7.2" required /></div>
+          <div class="form-group"><label>Current Sem SGPA *</label><input name="current_sem_sgpa" type="number" step="0.01" min="0" max="10" value="7.4" required /></div>
+          <div class="form-group"><label>Current CGPA *</label><input name="current_cgpa" type="number" step="0.01" min="0" max="10" value="7.3" required /></div>
+          <div class="form-group"><label>Active Backlogs *</label><input name="active_backlogs" type="number" min="0" max="30" value="0" required /></div>
+          <div class="form-group"><label>Backlogs Cleared *</label><input name="backlogs_cleared" type="number" min="0" max="30" value="0" required /></div>
+          <div class="form-group"><label>Failed Subjects Last Sem *</label><input name="failed_subjects_last_sem" type="number" min="0" max="20" value="0" required /></div>
+          <div class="form-group"><label>Internal Marks (%) *</label><input name="internal_marks_pct" type="number" step="0.1" min="0" max="100" value="72" required /></div>
+          <div class="form-group"><label>Assignment Completion (%) *</label><input name="assignment_completion_pct" type="number" step="0.1" min="0" max="100" value="85" required /></div>
+        </div>
+
+        <h3 style="font-size: 0.92rem; color: var(--navy-800); margin: 0.85rem 0 0.5rem;">3. Engagement &amp; Support Information</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Study Hours / Week *</label><input name="study_hours_per_week" type="number" step="0.5" min="0" max="100" value="12" required /></div>
+          <div class="form-group"><label>LMS Login Days / Month *</label><input name="lms_login_days_per_month" type="number" min="0" max="31" value="16" required /></div>
+          <div class="form-group"><label>Library Visits / Month *</label><input name="library_visits_per_month" type="number" min="0" max="60" value="4" required /></div>
+          <div class="form-group"><label>Mentor Meetings Last Sem *</label><input name="mentor_meetings_last_sem" type="number" min="0" max="30" value="2" required /></div>
+          <div class="form-group">
+            <label>Fee Payment Status *</label>
+            <select name="fee_payment_status" required>
+              <option value="Paid">Paid</option>
+              <option value="Partially Paid">Partially Paid</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Scholarship Status *</label>
+            <select name="scholarship_status" required><option value="No">No</option><option value="Yes">Yes</option></select>
+          </div>
+          <div class="form-group"><label>Commute Distance (km) *</label><input name="commute_distance_km" type="number" step="0.5" min="0" max="150" value="6" required /></div>
+          <div class="form-group">
+            <label>Hostel Status *</label>
+            <select name="hostel_status" required><option value="Hostel">Hostel</option><option value="Day Scholar">Day Scholar</option></select>
+          </div>
+          <div class="form-group">
+            <label>Internet Access *</label>
+            <select name="internet_access" required><option value="Reliable">Reliable</option><option value="Limited">Limited</option></select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelStudentModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <div id="teacherModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="card-header">
+        <h2 class="card-title">Add Teacher Mentor</h2>
+        <button type="button" id="closeTeacherModalBtn" class="btn btn-secondary btn-sm">Close</button>
+      </div>
+      <div id="teacherModalError" class="alert alert-error hidden"></div>
+      <form id="teacherForm">
+        <div class="form-group"><label>Employee ID *</label><input name="employee_id" required placeholder="e.g. EMP1003" /></div>
+        <div class="form-group"><label>Full Name *</label><input name="full_name" required /></div>
+        <div class="form-group"><label>Username *</label><input name="username" required /></div>
+        <div class="form-group"><label>Email *</label><input name="email" type="email" required /></div>
+        <div class="form-group"><label>Department *</label><input name="department" required /></div>
+        <div class="form-group"><label>Designation</label><input name="designation" value="Assistant Professor" /></div>
+        <div class="form-group"><label>Phone</label><input name="phone" /></div>
+        <div class="form-group"><label>Initial Password *</label><input name="password" type="password" value="Teacher@123" required /></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Create Teacher</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/common.js', v='2') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js', v='6') }}"></script>
+</body>
+</html>
